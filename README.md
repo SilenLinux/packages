@@ -1,66 +1,58 @@
 # packages
 
-SPKBUILD recipes for Silen Linux 2.0 “Event Horizon”.
+SPKBUILD recipes for Silen 2.0.
 
-> **Status: draft.** The recipe format is proposed and two example recipes
-> exist. Nothing has been built in CI, `spk build` is not implemented, and no
-> binary packages or repositories have been published.
+Status: draft. There are two example recipes. `spk build` doesn't work yet, so
+nothing has been built in CI and no binaries exist.
 
 ## Layout
 
 ```text
 packages/
 ├── core/       base system and libraries
-├── extra/      additional userland packages
+├── extra/      extra userland packages
 ├── desktop/    COSMIC and desktop packages (empty)
-├── docs/       SPKBUILD draft specification
-├── CHANNELS.md stable/testing promotion policy
+├── docs/       SPKBUILD draft
+├── CHANNELS.md testing and stable
 └── README.md
 ```
 
-## Example recipes
+## Examples
 
-| Recipe | Source checksum | Build status |
-| --- | --- | --- |
-| `extra/hello/SPKBUILD` | Verified 2026-12-10 | Not built in CI |
-| `core/zlib/SPKBUILD` | Verified 2026-12-10 | Not built in CI |
+- `extra/hello`: GNU Hello. Checksum verified 2026-12-10. Not built in CI.
+- `core/zlib`: zlib. Checksum verified 2026-12-10. Not built in CI.
 
-Checksums were computed from the actual downloaded archives:
+The checksums come from the real tarballs:
 
 ```text
 8d99142afd92576f30b0cd7cb42a8dc6809998bc5d607d88761f512e26c7db20  hello-2.12.1.tar.gz
 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23  zlib-1.3.1.tar.gz
 ```
 
-The examples are labelled as unverified builds. Do not treat them as proof
-that SPK packaging works.
+Don't treat them as proof that SPK packaging works.
 
-## Building
+## Build
 
 ```bash
 cd packages/core/zlib
 spk build
 ```
 
-This fails until Codex implements `spk build`. There is no fallback script that
-pretends to produce a package.
+That fails until Codex implements `spk build`. There's no fallback script that
+pretends to make a package.
 
 ## Channels
 
-- `testing`: new and updated recipes after local validation
-- `stable`: recipes promoted from testing after recorded validation
-
-Binary artifacts will eventually be published through GitHub Releases with
-checksums. See [CHANNELS.md](CHANNELS.md) and
-[docs/SPKBUILD.md](docs/SPKBUILD.md).
+New recipes go to `testing`. They move to `stable` after a real build and a
+recorded check. Binary packages will go to GitHub Releases later. See
+[CHANNELS.md](CHANNELS.md) and [docs/SPKBUILD.md](docs/SPKBUILD.md).
 
 ## Contributing
 
-1. Add or update a recipe under the correct category.
-2. Pin every source with a verified SHA-256 checksum.
-3. Keep runtime and build dependencies separate.
-4. Build and inspect the file list before proposing promotion.
-5. Submit changes for the `testing` channel first.
+1. Put the recipe in the right category.
+2. Pin every source with a real SHA-256 checksum.
+3. Keep runtime and build deps separate.
+4. Build it and check the file list before asking for promotion.
+5. Send it to `testing` first.
 
-No Fedora or other distribution binary packages may be used as recipe inputs
-for the installed system.
+No Fedora or other distro binaries go into the installed system.

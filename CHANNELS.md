@@ -1,35 +1,28 @@
 # Channels
 
-The packages repository uses two channels:
+The packages repo has two channels.
 
-| Channel | Purpose |
-| --- | --- |
-| `testing` | New or updated recipes; local build and smoke test required |
-| `stable` | Recipes promoted from testing after recorded validation |
+`testing` is for new and updated recipes. A recipe needs a real build and a
+smoke test before it stays here.
+
+`stable` is for recipes promoted from testing after the check is recorded.
 
 ## Promotion
 
-1. Recipe changes enter `testing`.
-2. The recipe builds with a real `spk build` and its source checksum is
-   verified.
-3. Package metadata and the installed file list are reviewed.
-4. The recipe is promoted to `stable` and the validation is recorded in the
-   change description.
+1. The recipe goes to `testing`.
+2. `spk build` works and the source checksum is checked.
+3. The metadata and installed file list get reviewed.
+4. The recipe moves to `stable` and the validation is written down.
 
-No recipe is promoted merely because it exists.
+A recipe doesn't get promoted just because it exists.
 
-## Binary distribution
+## Binaries
 
-Binary `.spk` packages will eventually be attached to GitHub Releases. Release
-tags will distinguish testing and stable snapshots. The exact tag scheme,
-repository index format, signing keys, and mirror policy are not finalized.
+Binary `.spk` files will go to GitHub Releases. Tags will tell testing and
+stable apart. The exact tag scheme, repo index format, signing keys and mirror
+policy aren't final.
 
-Until the SPK implementation, signing pipeline, and reproducible build checks
-exist:
-
-- no binaries are uploaded;
-- no repository indexes are published;
-- no signatures are generated;
-- no release is claimed.
+Until SPK, signing and reproducible checks exist, we don't upload binaries,
+publish indexes, make signatures or claim a release.
 
 See `docs/SPKBUILD.md` for recipe rules.

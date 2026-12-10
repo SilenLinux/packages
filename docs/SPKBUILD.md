@@ -1,17 +1,17 @@
-# SPKBUILD — Draft 0
+# SPKBUILD
 
-Status: **draft**. SPKBUILD is the Bash recipe format used to build `.spk`
-packages for Silen Linux. It is heavily inspired by simple source-based recipe
-formats but is not claimed to be compatible with any other distribution.
+Draft. SPKBUILD is the Bash recipe format for Silen `.spk` packages. It's
+inspired by other simple source-based formats, but it isn't compatible with
+them.
 
-## Recipe layout
+## Layout
 
-A recipe is a directory containing a file named `SPKBUILD`:
+A recipe is a folder with a file named `SPKBUILD`:
 
 ```text
 packages/
 ├── core/       base system and libraries
-├── extra/      additional userland packages
+├── extra/      extra userland packages
 └── desktop/    COSMIC and desktop packages
 ```
 
@@ -27,41 +27,37 @@ license="GPL-3.0-or-later"
 upstream_url="https://www.gnu.org/software/hello/"
 ```
 
-| Variable | Meaning |
-| --- | --- |
-| `name` | Package name (lowercase) |
-| `version` | Upstream version |
-| `release` | Positive integer, incremented per rebuild |
-| `arch` | `x86_64` |
-| `description` | One-line summary |
-| `license` | SPDX expression |
-| `upstream_url` | Upstream project URL |
+- `name`: lowercase package name
+- `version`: upstream version
+- `release`: integer, goes up on rebuilds
+- `arch`: `x86_64`
+- `description`: one line
+- `license`: SPDX expression
+- `upstream_url`: project URL
 
 ## Dependencies
 
 ```bash
-depends=("glibc")                 # required at runtime
-makedepends=("gcc" "make")        # required only to build
+depends=("glibc")                 # runtime
+makedepends=("gcc" "make")        # build only
 ```
 
-Dependencies are package names, not file paths. Version constraints are not
-defined in this draft.
+Deps are package names, not file paths. This draft has no version constraints.
 
-## Sources and integrity
+## Sources
 
 ```bash
 source=("https://example.org/project-${version}.tar.gz")
 sha256sums=("8d9914...")
 ```
 
-- Every real recipe must carry a checksum for every source.
-- Checksums are computed from the actual downloaded archive and recorded with
-  a date; they are never invented.
-- Signature verification is planned. Until then, a checksum only proves the
-  archive matches what was recorded, not who produced it.
-- No network access inside `build()` or `package()` should be required.
+- Every real recipe needs a checksum for every source.
+- Checksums come from the downloaded archive and get a date. Never make one up.
+- Signature checking is planned. For now a checksum only proves the archive
+  matches what we recorded.
+- `build()` and `package()` shouldn't need network access.
 
-## Build and package functions
+## Build and package
 
 ```bash
 build() {
@@ -76,27 +72,26 @@ package() {
 }
 ```
 
-- `$srcdir` is the directory where sources are extracted.
-- `$pkgdir` is the staging root for the package (`$pkgdir/usr/...`).
-- `package()` must write only below `$pkgdir`; it must not modify the host.
-- Failures must abort the build; a recipe must never mask errors.
+- `$srcdir` is where sources are extracted.
+- `$pkgdir` is the staging root, like `$pkgdir/usr/...`.
+- `package()` only writes below `$pkgdir`. It must not touch the host.
+- Errors stop the build. Don't hide them.
 
-## Example recipes
+## Examples
 
-- `extra/hello/SPKBUILD` — GNU Hello
-- `core/zlib/SPKBUILD` — zlib
+- `extra/hello/SPKBUILD`: GNU Hello
+- `core/zlib/SPKBUILD`: zlib
 
-Both checksums were verified by downloading the archives on 2026-12-10. The
-recipes have **not** been built in CI and are labeled as unverified examples.
-They are not claims of a working package pipeline.
+Both checksums were checked by downloading the archives on 2026-12-10. The
+recipes haven't been built in CI, and the files say they're examples.
 
-## Channels and submission
+## Channels
 
-1. Put a new recipe in the correct category on a branch.
-2. Build it locally with `spk build` (pending implementation).
-3. Verify the file list, metadata, and checksums.
-4. Submit it for the `testing` channel.
-5. Promote to `stable` only after validation is recorded.
+1. Put the recipe in the right category on a branch.
+2. Build it with `spk build` once that works.
+3. Check the file list, metadata and checksums.
+4. Send it to `testing`.
+5. Move it to `stable` after validation.
 
-Binary packages will eventually be published through GitHub Releases. Do not
-upload placeholder binaries or generate fake repository signatures.
+Binary packages will go to GitHub Releases later. Don't upload placeholders or
+make fake signatures.

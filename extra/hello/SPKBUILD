@@ -1,4 +1,4 @@
-# Example recipe — checksum verified 2026-12-10, build not tested in CI.
+# Example recipe. Checksum verified 2026-12-10. Not built in CI yet.
 name="hello"
 version="2.12.1"
 release=1

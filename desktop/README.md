@@ -1,6 +1,6 @@
-# desktop/
+# desktop
 
-Reserved for COSMIC and desktop-related packages.
+For COSMIC and desktop packages.
 
-No desktop recipes exist yet. COSMIC packaging is Codex-owned and must not
-reuse Fedora or other distribution binary packages.
+Nothing here yet. Codex owns COSMIC packaging, and it must not reuse Fedora or
+other distro binaries.
