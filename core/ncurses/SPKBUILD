@@ -1,0 +1,26 @@
+name=ncurses
+version=6.6
+release=1
+arch=x86_64
+description="Libraries and utilities for text terminals"
+license=MIT
+upstream_url="https://invisible-island.net/ncurses/"
+
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://invisible-island.net/archives/ncurses/ncurses-$version.tar.gz")
+sha256sums=(355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11)
+
+build() {
+    cd "$srcdir/ncurses-$version"
+    ./configure --prefix=/usr --with-shared --without-debug --without-ada \
+        --without-cxx --without-cxx-binding --enable-widec --enable-pc-files \
+        --with-pkg-config-libdir=/usr/lib/pkgconfig
+    make -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    cd "$srcdir/ncurses-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/ncurses/COPYING"
+}
