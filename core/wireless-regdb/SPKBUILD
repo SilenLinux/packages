@@ -1,0 +1,23 @@
+name=wireless-regdb
+version=2026.09.03
+release=1
+arch=x86_64
+description="Wireless regulatory database for Linux"
+license="ISC"
+upstream_url="https://git.kernel.org/pub/scm/linux/kernel/git/wens/wireless-regdb.git/"
+
+makedepends=(coreutils)
+source=("https://cdn.kernel.org/pub/software/network/wireless-regdb/wireless-regdb-${version}.tar.xz")
+sha256sums=(b22e0901227b820cd1c280abe681a15b773a5103a5e10dc442e94ebb34cbf58d)
+
+build() {
+    cd "$srcdir/wireless-regdb-$version"
+    test -s regulatory.db && test -s regulatory.db.p7s
+}
+
+package() {
+    cd "$srcdir/wireless-regdb-$version"
+    install -Dm644 regulatory.db "$pkgdir/usr/lib/firmware/regulatory.db"
+    install -Dm644 regulatory.db.p7s "$pkgdir/usr/lib/firmware/regulatory.db.p7s"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

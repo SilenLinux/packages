@@ -19,4 +19,4 @@ test the resulting package. Report which steps ran and what is pending.
 
 Run `spk build` next to the recipe with rootless Podman and a verified Silen
 build image set in `SPK_BUILD_IMAGE`. The official image is still pending.
-The recipes in this repo are source-pinned and await independent builds.
+GNU Hello has run on the independent live system.
