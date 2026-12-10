@@ -1,0 +1,8 @@
+/build/
+/pkgdir/
+/srcdir/
+*.spk
+*.tar.gz
+*.tar.xz
+*.tar.zst
+*.pkg.tar.*
