@@ -24,8 +24,7 @@ independent build is still pending.
 Once the independent build environment is available, run `spk build`
 from the recipe folder with `SPK_BUILD_IMAGE` pointing to its verified
 digest. Official packages must use Silen's toolchain and libraries. Check the archive with `spk verify` and install, run and remove
-it in a disposable Silen root. Submit the recipe in a pull request with
-the source verification and test results. Mark untested steps clearly.
+it in a disposable Silen root. Record the source verification and test results. Mark untested steps clearly.
 
 ## Local-source example
 
@@ -58,3 +57,15 @@ package() {
 SPK's rootless integration test builds and installs this example. It uses
 a shell script and does not compile against the test image's libraries.
 It is separate from the GNU Hello recipe.
+
+## Git workflow
+
+- Check Git status and fetch the target branch before committing. Review
+  incoming changes before pushing. Preserve unrelated work.
+- Commit completed, tested changes with a short message and push directly
+  to the existing branch used for the work. Routine pushes need no separate
+  confirmation, pull request or new branch.
+- External contributors can submit pull requests.
+- Force-push only with explicit instructions from the repository owner.
+- Keep handoffs, internal reports, generated artifacts and credentials out
+  of Git.
