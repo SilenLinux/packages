@@ -26,3 +26,35 @@ from the recipe folder with `SPK_BUILD_IMAGE` pointing to its verified
 digest. Official packages must use Silen's toolchain and libraries. Check the archive with `spk verify` and install, run and remove
 it in a disposable Silen root. Submit the recipe in a pull request with
 the source verification and test results. Mark untested steps clearly.
+
+## Local-source example
+
+Create `src/hello` with these two lines.
+
+```sh
+#!/bin/sh
+echo hello
+```
+
+```bash
+name=hello
+version=1.0
+release=1
+arch=x86_64
+description="Shell recipe test"
+license=MIT
+local_source=src
+
+build() {
+    test "$(id -u)" -ne 0
+    cp "$srcdir/hello" "$builddir/hello"
+}
+
+package() {
+    install -Dm755 "$builddir/hello" "$pkgdir/usr/bin/hello"
+}
+```
+
+SPK's rootless integration test builds and installs this example. It uses
+a shell script and does not compile against the test image's libraries.
+It is separate from the GNU Hello recipe.
