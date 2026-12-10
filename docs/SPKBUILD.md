@@ -15,6 +15,8 @@ packages/
 └── desktop/    COSMIC and desktop packages
 ```
 
+These folders are categories, not release channels.
+
 ## Metadata
 
 ```bash
@@ -43,6 +45,7 @@ makedepends=("gcc" "make")        # build only
 ```
 
 Deps are package names, not file paths. This draft has no version constraints.
+SPK resolves dependencies automatically from the rolling repository.
 
 ## Sources
 
@@ -85,13 +88,17 @@ package() {
 Both checksums were checked by downloading the archives on 2026-12-10. The
 recipes haven't been built in CI, and the files say they're examples.
 
-## Channels
+## Publishing
 
-1. Put the recipe in the right category on a branch.
+Silen has one official rolling repository. There are no public testing or
+stable channels.
+
+1. Put the recipe in the right category.
 2. Build it with `spk build` once that works.
 3. Check the file list, metadata and checksums.
-4. Send it to `testing`.
-5. Move it to `stable` after validation.
+4. Publish the binary package in GitHub Releases.
+5. Regenerate the rolling repository index.
 
-Binary packages will go to GitHub Releases later. Don't upload placeholders or
-make fake signatures.
+The index format is in the SPK repo (`SPEC.md`). It is plain text and must
+never be sourced or evaluated. Don't upload placeholders or make fake
+signatures.

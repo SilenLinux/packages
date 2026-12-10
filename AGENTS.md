@@ -18,3 +18,10 @@ Keep the package repo simple and honest.
 - `build()` must not touch the host. `package()` only writes into `$pkgdir`.
 - Don't upload fake binaries, releases or repository signatures.
 - Keep folders predictable: `core/`, `extra/`, `desktop/`.
+
+## Repository
+
+- There is one official rolling repository. Don't add stable or testing channels.
+- `core/`, `extra/` and `desktop/` are categories, not channels.
+- The repository index is plain text and must never be sourced or evaluated.
+- Signing and verification come later. Don't fake them.
