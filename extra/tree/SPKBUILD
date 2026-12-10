@@ -19,4 +19,5 @@ package() {
     cd "$srcdir/tree-$version"
     install -Dm755 tree "$pkgdir/usr/bin/tree"
     install -Dm644 doc/tree.1 "$pkgdir/usr/share/man/man1/tree.1"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/tree/LICENSE"
 }

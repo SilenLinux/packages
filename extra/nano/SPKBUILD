@@ -19,4 +19,5 @@ build() {
 
 package() {
     make -C "$builddir" DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/nano-$version/COPYING" "$pkgdir/usr/share/licenses/nano/COPYING"
 }
