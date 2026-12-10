@@ -6,3 +6,7 @@
 *.tar.xz
 *.tar.zst
 *.pkg.tar.*
+
+*HANDOFF*.md
+STATUS.md
+/out/

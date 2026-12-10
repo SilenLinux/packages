@@ -1,27 +1,27 @@
-# AGENTS.md
+# Packaging for Silen
 
-Keep the package repo simple and honest.
+Use `core/` for the kernel, toolchain and basic runtime, `extra/` for
+optional user packages, and `desktop/` for the graphical stack. These
+folders share one rolling repository.
 
-## Writing
+Put a Bash file named `SPKBUILD` in the package folder. Set `name`,
+`version`, `release`, `arch`, `description`, `license` and
+`upstream_url`. Use `arch=x86_64` and increase `release` for rebuilds of
+the same upstream version. List runtime packages in `depends` and
+build-only packages in `makedepends`.
 
-- Use comments rarely. Only explain non-obvious code or security rules.
-- No comment banners or comments that repeat obvious lines.
-- Docs should sound like a person, not a company. Short sentences, simple English.
-- Avoid em dashes, corporate words, repeated info and huge heading/table/bullet structures.
-- Keep security requirements and important technical details.
+Use verified official upstream URLs in `source` and matching SHA-256
+values in `sha256sums`. Check the release and build instructions upstream.
+Never invent versions, URLs, checksums or dependencies.
 
-## Recipes
+The builder will unpack sources into `srcdir` and provide `builddir` for
+build output. `build()` compiles the software and `package()` installs
+into `pkgdir`, normally with `DESTDIR="$pkgdir"` and prefix `/usr`.
+See [GNU Hello](extra/hello/SPKBUILD) for a source-verified recipe. Its
+independent build is still pending.
 
-- Every source needs a real checksum. Never invent one.
-- Mark examples as examples, and don't call them tested until they are.
-- Keep runtime and build dependencies separate.
-- `build()` must not touch the host. `package()` only writes into `$pkgdir`.
-- Don't upload fake binaries, releases or repository signatures.
-- Keep folders predictable: `core/`, `extra/`, `desktop/`.
-
-## Repository
-
-- There is one official rolling repository. Don't add stable or testing channels.
-- `core/`, `extra/` and `desktop/` are categories, not channels.
-- The repository index is plain text and must never be sourced or evaluated.
-- Signing and verification come later. Don't fake them.
+Once the independent build environment is available, run `spk build`
+from the recipe folder. Official packages must use Silen's toolchain and
+libraries. Check the archive with `spk verify` and install, run and remove
+it in a disposable Silen root. Submit the recipe in a pull request with
+the source verification and test results. Mark untested steps clearly.
