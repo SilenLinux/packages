@@ -1,0 +1,22 @@
+name=tree
+version=2.2.1
+release=1
+arch=x86_64
+description="List directories as a tree"
+license=GPL-2.0-or-later
+upstream_url="https://oldmanprogrammer.net/source.php?dir=projects/tree"
+
+depends=(glibc)
+makedepends=(gcc make)
+source=("https://oldmanprogrammer.net/tar/tree/tree-$version.tgz")
+sha256sums=(68ac45dc78c0c311ada06200ffc3c285e74223ba208061f8d15ffac25e44b2ec)
+
+build() {
+    make -C "$srcdir/tree-$version" -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    cd "$srcdir/tree-$version"
+    install -Dm755 tree "$pkgdir/usr/bin/tree"
+    install -Dm644 doc/tree.1 "$pkgdir/usr/share/man/man1/tree.1"
+}

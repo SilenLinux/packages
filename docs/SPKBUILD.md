@@ -55,7 +55,9 @@ sha256sums=("8d9914...")
 ```
 
 - Every real recipe needs a checksum for every source.
-- Checksums come from the downloaded archive and get a date. Never make one up.
+- Get the archive from upstream and check the published checksum or signature
+  where available.
+- Use `local_source=src` for an adjacent local source directory.
 - Signature checking is planned. For now a checksum only proves the archive
   matches what we recorded.
 - `build()` and `package()` shouldn't need network access.
@@ -76,6 +78,7 @@ package() {
 ```
 
 - `$srcdir` is where sources are extracted.
+- `$builddir` is the working directory for build and package functions.
 - `$pkgdir` is the staging root, like `$pkgdir/usr/...`.
 - `package()` only writes below `$pkgdir`. It must not touch the host.
 - Errors stop the build. Don't hide them.
@@ -94,7 +97,8 @@ Silen has one official rolling repository. There are no public testing or
 stable channels.
 
 1. Put the recipe in the right category.
-2. Build it with `spk build` once that works.
+2. Build it with `spk build` using the pinned independent Silen image.
+   The image must already contain the recipe's build and runtime dependencies.
 3. Check the file list, metadata and checksums.
 4. Publish the binary package in GitHub Releases.
 5. Regenerate the rolling repository index.

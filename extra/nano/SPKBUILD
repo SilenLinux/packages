@@ -1,0 +1,22 @@
+name=nano
+version=8.7.1
+release=1
+arch=x86_64
+description="GNU terminal text editor"
+license=GPL-3.0-or-later
+upstream_url="https://www.nano-editor.org/"
+
+depends=(glibc ncurses)
+makedepends=(gcc make pkgconf)
+source=("https://ftp.gnu.org/gnu/nano/nano-$version.tar.xz")
+sha256sums=(76f0dcb248f2e2f1251d4ecd20fd30fb400a360a3a37c6c340e0a52c2d1cdedf)
+
+build() {
+    cd "$builddir"
+    "$srcdir/nano-$version/configure" --prefix=/usr --enable-utf8 --disable-nls --disable-libmagic
+    make -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" install
+}
