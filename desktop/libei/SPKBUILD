@@ -1,0 +1,24 @@
+name=libei
+version=1.6.0
+release=1
+arch=x86_64
+description="Client and server libraries for Wayland input emulation"
+license=MIT
+upstream_url="https://gitlab.freedesktop.org/libinput/libei"
+depends=(glibc systemd)
+makedepends=(gcc meson ninja pkg-config python python-jinja2)
+
+source=("$upstream_url/-/archive/$version/$name-$version.tar.bz2")
+sha256sums=(5ed6078fa63afd554cc04b1001675615da0ed8fe23b80492ab63403140b5a830)
+
+build() {
+    meson setup "$builddir/$name" "$srcdir/$name-$version" \
+        --prefix=/usr --sysconfdir=/etc --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dtests=disabled -Dsd-bus-provider=libsystemd -Dlibei=enabled -Dlibeis=enabled -Dliboeffis=enabled
+    meson compile -C "$builddir/$name" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}
