@@ -18,8 +18,8 @@ The builder will unpack sources into `srcdir` and provide `builddir` for
 build output. Set `local_source=src` to use an adjacent source directory.
 `build()` compiles the software and `package()` installs
 into `pkgdir`, normally with `DESTDIR="$pkgdir"` and prefix `/usr`.
-See [GNU Hello](extra/hello/SPKBUILD) for a source-verified recipe. Its
-independent build is still pending.
+See [GNU Hello](extra/hello/SPKBUILD) for a source-verified recipe. A
+binary built with Silen's cross compiler has run in the live system.
 
 Once the independent build environment is available, run `spk build`
 from the recipe folder with `SPK_BUILD_IMAGE` pointing to its verified
