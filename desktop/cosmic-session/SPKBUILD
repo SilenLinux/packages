@@ -1,0 +1,31 @@
+name=cosmic-session
+version=1.12.0
+release=1
+arch=x86_64
+description="Login and session startup for COSMIC Epoch"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-session"
+
+_revision=3eaaa04844de1f5d8b1327471fd6fa8dd6cc3444
+source=("https://codeload.github.com/pop-os/cosmic-session/tar.gz/${_revision}")
+sha256sums=(4135a794ca2f9086735a26b4c9f28a633b30d672fa2461c4dfb98cb94b428ca5)
+depends=(glibc libgcc cosmic-comp systemd)
+makedepends=(gcc rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --target x86_64-unknown-linux-gnu --jobs "${JOBS:-1}"
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    install -Dm755 "$builddir/target/x86_64-unknown-linux-gnu/release/$name" "$pkgdir/usr/bin/$name"
+    install -Dm755 data/start-cosmic "$pkgdir/usr/bin/start-cosmic"
+    install -Dm644 data/cosmic-session.target "$pkgdir/usr/lib/systemd/user/cosmic-session.target"
+    install -Dm644 data/cosmic.desktop "$pkgdir/usr/share/wayland-sessions/cosmic.desktop"
+    install -Dm644 data/cosmic-mimeapps.list "$pkgdir/usr/share/applications/cosmic-mimeapps.list"
+    install -Dm644 data/dconf/profile/cosmic "$pkgdir/usr/share/dconf/profile/cosmic"
+    install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$name/LICENSE.md"
+}

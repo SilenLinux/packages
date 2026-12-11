@@ -1,0 +1,29 @@
+name=cosmic-comp
+version=1.12.0
+release=1
+arch=x86_64
+description="Wayland compositor for COSMIC Epoch"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-comp"
+
+_revision=0681eaf68324d2afd8cac175d1e10a22b7d34cdf
+source=("https://codeload.github.com/pop-os/cosmic-comp/tar.gz/${_revision}")
+sha256sums=(a3d894c5dabda485ee7edf1e320d212a974528f411da802392a556d49060e3c8)
+depends=(glibc libgcc libinput libseat libxkbcommon libdisplay-info mesa libglvnd wayland libdrm pixman systemd xwayland)
+makedepends=(gcc rust clang pkg-config)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --target x86_64-unknown-linux-gnu --jobs "${JOBS:-1}"
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    install -Dm755 "$builddir/target/x86_64-unknown-linux-gnu/release/$name" "$pkgdir/usr/bin/$name"
+    install -Dm644 data/keybindings.ron "$pkgdir/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/defaults"
+    install -Dm644 data/tiling-exceptions.ron "$pkgdir/usr/share/cosmic/com.system76.CosmicSettings.WindowRules/v1/tiling_exception_defaults"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}
