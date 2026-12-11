@@ -1,0 +1,28 @@
+name=libxkbcommon
+version=1.13.3
+release=2
+arch=x86_64
+description="Keyboard layout and keymap library"
+license=MIT
+upstream_url="https://xkbcommon.org/"
+depends=(glibc libxcb xkeyboard-config)
+makedepends=(bison gcc meson ninja pkg-config python)
+
+source=("https://codeload.github.com/xkbcommon/libxkbcommon/tar.gz/refs/tags/xkbcommon-${version}")
+sha256sums=(b50339154ec5351fe985cfa874cd3367e1e656b2688a1f23f3ed856fbb94d6f2)
+
+build() {
+    meson setup "$builddir/$name" "$srcdir/$name-xkbcommon-$version" \
+        --prefix=/usr --sysconfdir=/etc --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Denable-docs=false -Denable-tools=false -Denable-wayland=false \
+        -Denable-x11=true -Denable-xkbregistry=false \
+        -Dxkb-config-root=/usr/share/xkeyboard-config-2 \
+        -Dxkb-config-unversioned-extensions-path=/usr/share/xkeyboard-config.d \
+        -Dxkb-config-versioned-extensions-path=/usr/share/xkeyboard-config-2.d
+    meson compile -C "$builddir/$name" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+    install -Dm644 "$srcdir/$name-xkbcommon-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

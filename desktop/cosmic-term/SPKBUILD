@@ -1,0 +1,28 @@
+name=cosmic-term
+version=1.12.0
+release=1
+arch=x86_64
+description="Terminal emulator for COSMIC Epoch"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-term"
+
+_revision=92b3fb5451e28d27059c2adc5379b6aee420b8c9
+source=("https://codeload.github.com/pop-os/cosmic-term/tar.gz/${_revision}")
+sha256sums=(0195a16a55c0bff8dcd170d2834bf170634d99d530cc8d513a33af9f949eb860)
+depends=(glibc libgcc libxkbcommon mesa libglvnd wayland)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu \
+        --no-default-features --features dbus-config,wayland,password_manager
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

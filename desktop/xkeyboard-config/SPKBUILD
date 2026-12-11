@@ -1,0 +1,23 @@
+name=xkeyboard-config
+version=2.49
+release=1
+arch=x86_64
+description="XKB keyboard layouts and rules for X11 and Wayland"
+license=MIT
+upstream_url="https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config"
+makedepends=(meson ninja python)
+
+source=("$upstream_url/-/archive/$name-$version/$name-$name-$version.tar.gz")
+sha256sums=(deda99f75a41532db85661cac01793c9b48b5e68a78ecd259fe8b3a7d8fddd61)
+
+build() {
+    meson setup "$builddir/$name" "$srcdir/$name-$name-$version" \
+        --prefix=/usr --sysconfdir=/etc --libdir=lib --buildtype=release --wrap-mode=nodownload -Dnls=false
+    meson compile -C "$builddir/$name" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+    ln -sfn ../xkeyboard-config-2 "$pkgdir/usr/share/X11/xkb"
+    install -Dm644 "$srcdir/$name-$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}
