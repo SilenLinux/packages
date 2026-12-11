@@ -1,0 +1,28 @@
+name=mesa-build-tools
+version=26.3.2
+release=1
+arch=x86_64
+description="Mesa shader build tools"
+license=MIT
+upstream_url="https://mesa3d.org/"
+
+source=("https://archive.mesa3d.org/mesa-$version.tar.xz")
+sha256sums=(a517285df253e605b5f5cb3ed600c2b2d44540e32ce46aa118d244bec89b103d)
+depends=(clang glibc libclc libgcc libstdc++ llvm llvm-spirv)
+makedepends=(bison flex gcc meson ninja pkg-config python python-mako spirv-headers spirv-tools zlib)
+
+build() {
+    meson setup "$builddir/mesa-build-tools" "$srcdir/mesa-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dauto_features=disabled -Dplatforms= -Dgallium-drivers= -Dvulkan-drivers= \
+        -Degl=disabled -Dgbm=disabled -Dglvnd=disabled -Dglx=disabled -Dopengl=false \
+        -Dllvm=enabled -Dshared-llvm=enabled -Dspirv-tools=enabled -Dmesa-clc=enabled -Dinstall-mesa-clc=true
+    meson compile -C "$builddir/mesa-build-tools" -j "${JOBS:-2}" mesa_clc vtn_bindgen2
+}
+
+package() {
+    for tool in compiler/clc/mesa_clc compiler/spirv/vtn_bindgen2; do
+        install -Dm755 "$builddir/mesa-build-tools/src/$tool" "$pkgdir/usr/bin/${tool##*/}"
+    done
+    install -Dm644 "$srcdir/mesa-$version/docs/license.rst" "$pkgdir/usr/share/licenses/$name/license.rst"
+}
