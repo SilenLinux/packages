@@ -1,0 +1,40 @@
+name=lua54
+version=5.4.9
+release=1
+arch=x86_64
+description="Lua 5.4 shared runtime and headers"
+license=MIT
+upstream_url="https://www.lua.org/"
+
+depends=(glibc)
+makedepends=(gcc binutils make)
+
+source=("https://www.lua.org/ftp/lua-${version}.tar.gz")
+sha256sums=(2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6)
+
+build() {
+    make -C "$srcdir/lua-$version/src" -j"${JOBS:-2}" linux MYCFLAGS=-fPIC LUA_T=lua5.4
+    "${CC:-cc}" -shared -Wl,-soname,liblua5.4.so.0 -o "$builddir/liblua5.4.so.0.0.0" \
+        -Wl,--whole-archive "$srcdir/lua-$version/src/liblua.a" -Wl,--no-whole-archive -lm -ldl
+}
+
+package() {
+    install -Dm755 "$builddir/liblua5.4.so.0.0.0" "$pkgdir/usr/lib/liblua5.4.so.0.0.0"
+    ln -s liblua5.4.so.0.0.0 "$pkgdir/usr/lib/liblua5.4.so.0"
+    ln -s liblua5.4.so.0 "$pkgdir/usr/lib/liblua5.4.so"
+    install -d "$pkgdir/usr/include/lua5.4" "$pkgdir/usr/lib/pkgconfig"
+    cd "$srcdir/lua-$version"
+    install -m644 src/{lua.h,lua.hpp,luaconf.h,lualib.h,lauxlib.h} "$pkgdir/usr/include/lua5.4/"
+    install -Dm644 doc/readme.html "$pkgdir/usr/share/licenses/$name/readme.html"
+    cat > "$pkgdir/usr/lib/pkgconfig/lua5.4.pc" <<PC
+prefix=/usr
+libdir=\${prefix}/lib
+includedir=\${prefix}/include/lua5.4
+
+Name: Lua
+Description: Lua 5.4 shared runtime
+Version: $version
+Libs: -L\${libdir} -llua5.4
+Cflags: -I\${includedir}
+PC
+}

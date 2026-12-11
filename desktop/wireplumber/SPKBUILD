@@ -1,0 +1,29 @@
+name=wireplumber
+version=0.5.21
+release=1
+arch=x86_64
+description="Session and policy manager for PipeWire"
+license=MIT
+upstream_url="https://pipewire.pages.freedesktop.org/wireplumber/"
+
+depends=(glibc glib lua54 pipewire systemd)
+makedepends=(gcc meson ninja pkg-config python)
+
+source=("https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/${version}/wireplumber-${version}.tar.bz2")
+sha256sums=(b5da3bbcd2c4f5cbb2527533718403b4414fd4c3e7a334cc2e4f5f5da3ee97aa)
+
+build() {
+    meson setup "$builddir/wireplumber" "$srcdir/wireplumber-$version" \
+        --prefix=/usr --sysconfdir=/etc --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dauto_features=disabled -Dintrospection=disabled -Ddoc=disabled -Dtests=false \
+        -Dsystem-lua=true -Dsystem-lua-version=5.4 -Dsystemd=enabled \
+        -Dsystemd-user-unit-dir=/usr/lib/systemd/user
+    meson compile -C "$builddir/wireplumber" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/wireplumber" --no-rebuild
+    install -Dm644 "$srcdir/wireplumber-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -d "$pkgdir/usr/lib/systemd/user/pipewire.service.wants"
+    ln -s ../wireplumber.service "$pkgdir/usr/lib/systemd/user/pipewire.service.wants/wireplumber.service"
+}

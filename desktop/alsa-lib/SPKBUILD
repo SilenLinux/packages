@@ -1,0 +1,26 @@
+name=alsa-lib
+version=1.2.16.1
+release=1
+arch=x86_64
+description="ALSA userspace audio libraries"
+license=LGPL-2.1-or-later
+upstream_url="https://www.alsa-project.org/"
+
+depends=(glibc)
+makedepends=(gcc make)
+
+source=("https://www.alsa-project.org/files/pub/lib/alsa-lib-${version}.tar.bz2")
+sha256sums=(f740db7f488255944ffd4428416ee3390a96742856916433df468c281436480e)
+
+build() {
+    mkdir -p "$builddir/alsa-lib"
+    cd "$builddir/alsa-lib"
+    "$srcdir/alsa-lib-$version/configure" --prefix=/usr --disable-static --disable-python
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$builddir/alsa-lib" DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la "$pkgdir"/usr/lib/alsa-lib/*.la
+    install -Dm644 "$srcdir/alsa-lib-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

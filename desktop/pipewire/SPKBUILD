@@ -1,0 +1,35 @@
+name=pipewire
+version=1.6.12
+release=1
+arch=x86_64
+description="Multimedia server with ALSA and PulseAudio support"
+license="MIT AND LGPL-2.1-or-later"
+upstream_url="https://pipewire.org/"
+
+depends=(glibc alsa-lib dbus systemd)
+makedepends=(gcc meson ninja pkg-config python)
+
+source=("https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/${version}/pipewire-${version}.tar.bz2")
+sha256sums=(21f8e48f8cd0eaf9ade514c5088c267317d2e99c947277841a8480e721147e23)
+
+build() {
+    meson setup "$builddir/pipewire" "$srcdir/pipewire-$version" \
+        --prefix=/usr --sysconfdir=/etc --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dauto_features=disabled -Dalsa=enabled -Dpipewire-alsa=enabled -Ddbus=enabled \
+        -Dlibsystemd=enabled -Dlogind=enabled -Dudev=enabled -Dudevrulesdir=/usr/lib/udev/rules.d \
+        -Dsystemd-user-service=enabled -Dsystemd-user-unit-dir=/usr/lib/systemd/user \
+        -Dsession-managers=/usr/bin/wireplumber -Dexamples=disabled -Dtests=disabled \
+        -Ddocs=disabled -Dman=disabled -Dpipewire-jack=disabled -Dpipewire-v4l2=disabled
+    meson compile -C "$builddir/pipewire" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/pipewire" --no-rebuild
+    cd "$srcdir/pipewire-$version"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -m644 COPYING "$pkgdir/usr/share/licenses/$name/"
+    install -d "$pkgdir/usr/lib/systemd/user/sockets.target.wants"
+    for socket in pipewire.socket pipewire-pulse.socket; do
+        ln -s "../$socket" "$pkgdir/usr/lib/systemd/user/sockets.target.wants/$socket"
+    done
+}
