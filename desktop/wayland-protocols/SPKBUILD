@@ -1,0 +1,22 @@
+name=wayland-protocols
+version=1.50
+release=1
+arch=x86_64
+description="Protocol definitions for Wayland applications and compositors"
+license="MIT"
+upstream_url="https://gitlab.freedesktop.org/wayland/wayland-protocols"
+
+makedepends=(meson ninja)
+source=("https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/${version}/downloads/wayland-protocols-${version}.tar.xz")
+sha256sums=(4460c20cfcf68b994a5ee206ed15fc19ad312f16c96075186e83b0e3f4aa48a5)
+
+build() {
+    meson setup "$builddir/protocols" "$srcdir/wayland-protocols-$version" \
+        --prefix=/usr --wrap-mode=nodownload -Dtests=false
+    meson compile -C "$builddir/protocols" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/protocols" --no-rebuild
+    install -Dm644 "$srcdir/wayland-protocols-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}
