@@ -1,0 +1,24 @@
+name=libpciaccess
+version=0.19
+release=1
+arch=x86_64
+description="PCI access library for graphics drivers"
+license=MIT
+upstream_url="https://www.x.org/"
+
+depends=(glibc zlib)
+makedepends=(gcc meson ninja pkg-config)
+
+source=("https://xorg.freedesktop.org/archive/individual/lib/libpciaccess-${version}.tar.xz")
+sha256sums=(3c55aa86c82e54a4e3109786f0463530d53b36b6d1cfd14616454f985dd2aa43)
+
+build() {
+    meson setup "$builddir/libpciaccess" "$srcdir/libpciaccess-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload -Dzlib=enabled
+    meson compile -C "$builddir/libpciaccess" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/libpciaccess" --no-rebuild
+    install -Dm644 "$srcdir/libpciaccess-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}
