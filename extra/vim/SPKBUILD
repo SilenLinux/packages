@@ -6,8 +6,8 @@ description="Vi Improved terminal text editor"
 license=Vim
 upstream_url="https://www.vim.org/"
 
-depends=(glibc ncurses)
-makedepends=(gcc make)
+depends=(glibc)
+makedepends=(gcc make ncurses)
 source=("https://codeload.github.com/vim/vim/tar.gz/refs/tags/v$version")
 sha256sums=(98685e31e3dd8acb150febeb8721f344643c1973c0e82d1f2df1a5d2cdc855b4)
 

@@ -47,6 +47,10 @@ makedepends=("gcc" "make")        # build only
 Deps are package names, not file paths. This draft has no version constraints.
 SPK resolves dependencies automatically from the rolling repository.
 
+The live base includes ncurses without a package record. Until base packaging
+covers it, recipes that need ncurses depend on `glibc` at runtime and list
+`ncurses` in `makedepends`.
+
 ## Sources
 
 ```bash
@@ -60,7 +64,9 @@ sha256sums=("8d9914...")
 - Use `local_source=src` for an adjacent local source directory.
 - Signature checking is planned. For now a checksum only proves the archive
   matches what we recorded.
-- `build()` and `package()` shouldn't need network access.
+- Builds shouldn't need network access. Rust, Go and Neovim may need a
+  preloaded cargo, Go module or bundled dependency cache in the official
+  build image. If a cache is missing, the build must fail.
 
 ## Build and package
 
@@ -103,6 +109,16 @@ stable channels.
 4. Publish the binary package in GitHub Releases.
 5. Regenerate the rolling repository index.
 
-The index format is in the SPK repo (`SPEC.md`). It is plain text and must
-never be sourced or evaluated. Don't upload placeholders or make fake
-signatures.
+Put verified archives in `out/release`, then run:
+
+```bash
+scripts/publish.sh packages-YYYY.MM.DD KEY.pem SERIAL out/release
+```
+
+The script verifies every archive, creates the GitHub release and writes a
+signed index. `INDEX_OUT` sets the output path. The index is not uploaded.
+Publish it at the stable repository HTTPS URL.
+
+The production signing key stays outside Git. The index format is in the SPK
+repo (`SPEC.md`). It is plain text and must never be sourced or evaluated.
+Don't upload placeholders, unsigned indexes or fake signatures.

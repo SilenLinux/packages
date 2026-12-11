@@ -20,3 +20,6 @@ test the resulting package. Report which steps ran and what is pending.
 Run `spk build` next to the recipe with rootless Podman and a verified Silen
 build image set in `SPK_BUILD_IMAGE`. The official image is still pending.
 GNU Hello has run on the independent live system.
+
+Release archives are uploaded with `scripts/publish.sh`. It also writes the
+signed repository index. See [the publishing steps](docs/SPKBUILD.md#publishing).

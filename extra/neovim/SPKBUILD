@@ -1,0 +1,24 @@
+name=neovim
+version=0.13.0
+release=1
+arch=x86_64
+description="Modern Vim-based text editor"
+license="Apache-2.0 AND Vim"
+upstream_url="https://neovim.io/"
+
+depends=(glibc libgcc)
+makedepends=(cmake gcc make)
+source=("https://github.com/neovim/neovim/archive/refs/tags/v$version.tar.gz")
+sha256sums=(1f2ca24d1286b611400d6db83edf46d98d67c0a52fa67d17929d5af3436e55e3)
+
+build() {
+    cd "$srcdir/neovim-$version"
+    make -j"${JOBS:-$(nproc)}" CMAKE_BUILD_TYPE=Release CMAKE_INSTALL_PREFIX=/usr \
+        CMAKE_EXTRA_FLAGS="-DCMAKE_INSTALL_LIBDIR=lib -DENABLE_WASMTIME=OFF -DUSE_BUNDLED_WASMTIME=OFF -DENABLE_TRANSLATIONS=OFF"
+}
+
+package() {
+    cd "$srcdir/neovim-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/neovim/LICENSE.txt"
+}
