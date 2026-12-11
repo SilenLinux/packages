@@ -1,0 +1,40 @@
+name=libdrm
+version=2.4.134
+release=1
+arch=x86_64
+description="Userspace libraries for Linux DRM graphics drivers"
+license=MIT
+upstream_url="https://dri.freedesktop.org/"
+
+depends=(glibc libpciaccess)
+makedepends=(gcc meson ninja pkg-config python)
+
+source=("https://dri.freedesktop.org/libdrm/libdrm-${version}.tar.xz")
+sha256sums=(ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95)
+
+build() {
+    meson setup "$builddir/libdrm" "$srcdir/libdrm-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dauto_features=disabled -Dintel=enabled -Damdgpu=enabled -Dnouveau=enabled \
+        -Dvmwgfx=enabled -Dudev=true -Dtests=false
+    meson compile -C "$builddir/libdrm" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/libdrm" --no-rebuild
+    install -d "$pkgdir/usr/share/licenses/$name"
+    cd "$srcdir/libdrm-$version"
+    awk '
+        FNR == 1 { in_comment = 0 }
+        /^[[:space:]]*\/\*/ { notice = ""; in_comment = 1 }
+        in_comment { notice = notice $0 "\n" }
+        in_comment && /\*\// {
+            if (notice ~ /[Cc]opyright/ && notice ~ /[Pp]ermission is hereby granted/) {
+                print FILENAME "\n" notice
+            }
+            in_comment = 0
+        }
+    ' ./*.[ch] intel/*.[ch] amdgpu/*.[ch] nouveau/*.[ch] \
+        > "$pkgdir/usr/share/licenses/$name/COPYRIGHT"
+    test -s "$pkgdir/usr/share/licenses/$name/COPYRIGHT"
+}
