@@ -1,0 +1,21 @@
+name=dejavu-fonts
+version=2.37
+release=1
+arch=x86_64
+description="DejaVu TrueType fonts"
+license=LicenseRef-DejaVu
+upstream_url="https://dejavu-fonts.github.io/"
+
+source=("https://downloads.sourceforge.net/project/dejavu/dejavu/${version}/dejavu-fonts-ttf-${version}.tar.bz2")
+sha256sums=(fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7)
+
+build() {
+    test -s "$srcdir/dejavu-fonts-ttf-$version/ttf/DejaVuSans.ttf"
+}
+
+package() {
+    cd "$srcdir/dejavu-fonts-ttf-$version"
+    install -d "$pkgdir/usr/share/fonts/dejavu"
+    install -m644 ttf/*.ttf "$pkgdir/usr/share/fonts/dejavu/"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

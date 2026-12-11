@@ -1,0 +1,27 @@
+name=fontconfig
+version=2.18.4
+release=1
+arch=x86_64
+description="Font discovery and configuration library"
+license=MIT
+upstream_url="https://www.freedesktop.org/projects/fontconfig/"
+
+depends=(glibc freetype expat)
+makedepends=(gcc meson ninja pkg-config python gperf)
+
+source=("https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/${version}/fontconfig-${version}.tar.xz")
+sha256sums=(95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3)
+
+build() {
+    meson setup "$builddir/fontconfig" "$srcdir/fontconfig-$version" \
+        --prefix=/usr --sysconfdir=/etc --localstatedir=/var --libdir=lib \
+        --buildtype=release --wrap-mode=nodownload -Dauto_features=disabled \
+        -Dxml-backend=expat -Dtools=enabled -Dcache-build=disabled
+    meson compile -C "$builddir/fontconfig" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/fontconfig" --no-rebuild
+    rmdir "$pkgdir/var/cache/fontconfig" "$pkgdir/var/cache" "$pkgdir/var"
+    install -Dm644 "$srcdir/fontconfig-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

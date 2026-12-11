@@ -1,0 +1,29 @@
+name=freetype
+version=2.15.0
+release=1
+arch=x86_64
+description="Font rasterization library"
+license="FTL OR GPL-2.0-or-later"
+upstream_url="https://freetype.org/"
+
+depends=(glibc zlib)
+makedepends=(gcc meson ninja pkg-config)
+
+source=("https://download.savannah.gnu.org/releases/freetype/freetype-${version}.tar.xz")
+sha256sums=(93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5)
+
+build() {
+    meson setup "$builddir/freetype" "$srcdir/freetype-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dauto_features=disabled -Dharfbuzz=disabled -Dmmap=enabled -Dzlib=system
+    meson compile -C "$builddir/freetype" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/freetype" --no-rebuild
+    cd "$srcdir/freetype-$version"
+    install -d "$pkgdir/usr/share/licenses/$name"
+    install -m644 LICENSE.TXT docs/{FTL,GPLv2}.TXT "$pkgdir/usr/share/licenses/$name/"
+    install -m644 src/bdf/README "$pkgdir/usr/share/licenses/$name/BDF.txt"
+    install -m644 src/pcf/README "$pkgdir/usr/share/licenses/$name/PCF.txt"
+}
