@@ -1,0 +1,25 @@
+name=cosmic-icons
+version=1.12.0
+release=1
+arch=x86_64
+description="Icon theme from COSMIC Epoch"
+license=CC-BY-SA-4.0
+upstream_url="https://github.com/pop-os/cosmic-icons"
+
+_revision=f1a282a0822aed1f0083dd2ab2e6c65bd5b401eb
+source=("https://codeload.github.com/pop-os/cosmic-icons/tar.gz/${_revision}")
+sha256sums=(c53f0ba50d43ee0de4abba6140dedf6540008917553c2df765363aeef24966e4)
+
+build() {
+    test -f "$srcdir/$name-$_revision/index.theme"
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    local theme="$pkgdir/usr/share/icons/Cosmic"
+    install -Dm644 index.theme "$theme/index.theme"
+    cp -a freedesktop/scalable/. "$theme/scalable/"
+    cp -a extra/scalable/. "$theme/scalable/"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -m644 COPYING "$pkgdir/usr/share/licenses/$name/"
+}

@@ -1,0 +1,25 @@
+name=cosmic-wallpapers
+version=1.12.0
+release=1
+arch=x86_64
+description="Default light and dark wallpapers from COSMIC Epoch"
+license=CC-BY-4.0
+upstream_url="https://github.com/pop-os/cosmic-wallpapers"
+
+_revision=da595bba495cb8fc57f26505621fc25000218349
+source=("https://codeload.github.com/pop-os/cosmic-wallpapers/tar.gz/${_revision}")
+sha256sums=(4f9bf51d6622aeeaa9c4ee4980924b303089bfa7478c2f497987ce05e7eccbdc)
+
+build() {
+    test -s "$srcdir/$name-$_revision/original/COSMIC-Pattern-Dark.png"
+    test -s "$srcdir/$name-$_revision/original/COSMIC-Pattern-Light.png"
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    local backgrounds="$pkgdir/usr/share/backgrounds/cosmic"
+    install -Dm644 original/COSMIC-Pattern-Dark.png "$backgrounds/system76-cosmic-dark.png"
+    install -Dm644 original/COSMIC-Pattern-Light.png "$backgrounds/system76-cosmic-light.png"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -m644 README.md "$pkgdir/usr/share/licenses/$name/"
+}
