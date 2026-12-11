@@ -1,0 +1,27 @@
+name=cosmic-app-library
+version=1.12.0
+release=1
+arch=x86_64
+description="Applications menu for COSMIC Epoch"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-app-library"
+
+_revision=d95cb7a285e699f69857ef0b7fa8921610cd96f9
+source=("https://codeload.github.com/pop-os/cosmic-app-library/tar.gz/${_revision}")
+sha256sums=(22e8a9d570ae27a396e82644382ecebcbffd818ee898be9509a0c85d93a9c90a)
+depends=(glibc libgcc libglvnd libxkbcommon mesa wayland)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/cosmic-app-library-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu --no-default-features
+}
+
+package() {
+    cd "$srcdir/cosmic-app-library-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$name/LICENSE.md"
+}

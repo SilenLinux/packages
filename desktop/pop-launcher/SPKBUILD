@@ -1,0 +1,31 @@
+name=pop-launcher
+version=1.2.7
+release=2
+arch=x86_64
+description="Launcher service and search plugins used by COSMIC"
+license="MPL-2.0 AND GPL-3.0-only"
+local_source=src
+upstream_url="https://github.com/pop-os/launcher"
+
+_revision=4111617b7345134abe67332a7baa5ef12538f412
+source=("https://codeload.github.com/pop-os/launcher/tar.gz/${_revision}")
+sha256sums=(f8cb3b01396a17bdbea376d0b390e615f8f3cb0e896085da6598ee6fe9d7506a)
+depends=(glibc libgcc libxkbcommon)
+makedepends=(gcc gettext just pkg-config rust)
+
+build() {
+    cd "$srcdir/launcher-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu -p pop-launcher-bin
+}
+
+package() {
+    cd "$srcdir/launcher-$_revision"
+    install -d target/release
+    ln -sf "$builddir/target/x86_64-unknown-linux-gnu/release/pop-launcher-bin" target/release/pop-launcher-bin
+    just rootdir="$pkgdir" install
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/GPL-3.0" "$pkgdir/usr/share/licenses/$name/GPL-3.0"
+}

@@ -1,0 +1,27 @@
+name=cosmic-launcher
+version=1.12.0
+release=2
+arch=x86_64
+description="Application launcher for COSMIC Epoch"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-launcher"
+
+_revision=dc4be6132f74bab898e855372243576a270ac80d
+source=("https://codeload.github.com/pop-os/cosmic-launcher/tar.gz/${_revision}")
+sha256sums=(5c8c96b03fe27b2c4d1a7f499a22a2499ac9546eb2838c3b1d5ad3d3c6abba74)
+depends=(glibc libgcc libglvnd libxkbcommon mesa pop-launcher wayland)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu --no-default-features
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$name/LICENSE.md"
+}
