@@ -1,0 +1,27 @@
+name=cosmic-bg
+version=1.12.0
+release=1
+arch=x86_64
+description="Wallpaper service for COSMIC Epoch"
+license=MPL-2.0
+upstream_url="https://github.com/pop-os/cosmic-bg"
+
+_revision=54c39c4f387b1bdc3aecd75071342026b7d8aef3
+source=("https://codeload.github.com/pop-os/cosmic-bg/tar.gz/${_revision}")
+sha256sums=(0bafa1e331503553aaff987d57250f860014f2a2d86a4e689458c4812395be67)
+depends=(glibc libgcc libxkbcommon mesa wayland)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu --no-default-features
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$name/LICENSE.md"
+}

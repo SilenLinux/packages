@@ -1,0 +1,27 @@
+name=cosmic-panel
+version=1.12.0
+release=1
+arch=x86_64
+description="Panel and dock for COSMIC Epoch"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-panel"
+
+_revision=7e3dc12e50d80181b8f935a33e5896e3a76ec096
+source=("https://codeload.github.com/pop-os/cosmic-panel/tar.gz/${_revision}")
+sha256sums=(07459fd2dd9127e067e7a9a7bdeed944f331857301d48d3f3dd328299eb317d9)
+depends=(glibc libgcc libdrm libglvnd libinput libxkbcommon mesa pixman wayland)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$name/LICENSE.md"
+}

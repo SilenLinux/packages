@@ -1,0 +1,27 @@
+name=cosmic-notifications
+version=1.12.0
+release=1
+arch=x86_64
+description="Notifications daemon for COSMIC Epoch"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-notifications"
+
+_revision=ec04a74d4f68be668d4b4b1e8f6a78ea413e167c
+source=("https://codeload.github.com/pop-os/cosmic-notifications/tar.gz/${_revision}")
+sha256sums=(9dfe0bba92109777c100ddb4430741acd4e01c551d5f04fa1f2400618a6011c3)
+depends=(glibc libgcc libglvnd libxkbcommon mesa vulkan-loader wayland)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$name/LICENSE.md"
+}
