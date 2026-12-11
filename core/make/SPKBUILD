@@ -1,0 +1,25 @@
+name=make
+version=4.4.1
+release=1
+arch=x86_64
+description="GNU Make build tool"
+license="GPL-3.0-or-later"
+upstream_url="https://www.gnu.org/software/make/"
+
+depends=(glibc)
+makedepends=(gcc make)
+
+source=("https://ftp.gnu.org/gnu/make/make-${version}.tar.gz")
+sha256sums=(dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3)
+
+build() {
+    cd "$srcdir/make-$version"
+    ./configure --prefix=/usr --disable-nls --without-guile
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/make-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}
