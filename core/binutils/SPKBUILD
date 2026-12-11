@@ -1,0 +1,28 @@
+name=binutils
+version=2.47
+release=1
+arch=x86_64
+description="GNU assembler, linker and binary utilities"
+license="LicenseRef-GNU-Binutils"
+upstream_url="https://sourceware.org/binutils/"
+
+depends=(glibc)
+makedepends=(gcc make bison flex)
+
+source=("https://sourceware.org/pub/binutils/releases/binutils-${version}.tar.xz")
+sha256sums=(154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff)
+
+build() {
+    cd "$builddir"
+    "$srcdir/binutils-$version/configure" --prefix=/usr --libdir=/usr/lib \
+        --with-lib-path=/usr/lib --disable-nls --disable-werror --disable-gprofng \
+        --disable-gdb --disable-gprof --without-zstd --without-debuginfod --disable-sframe
+    make -j"${JOBS:-2}" all
+}
+
+package() {
+    cd "$builddir"
+    make DESTDIR="$pkgdir" install
+    install -d "$pkgdir/usr/share/licenses/$name"
+    install -m644 "$srcdir/binutils-$version"/COPYING{,.LIB,3,3.LIB} "$pkgdir/usr/share/licenses/$name/"
+}
