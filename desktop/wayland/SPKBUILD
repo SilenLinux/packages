@@ -1,0 +1,27 @@
+name=wayland
+version=1.26.0
+release=1
+arch=x86_64
+description="Wayland client, server, cursor and EGL libraries"
+license="MIT"
+upstream_url="https://wayland.freedesktop.org/"
+
+depends=(glibc libffi)
+makedepends=(gcc meson ninja pkg-config expat libffi)
+
+source=("https://gitlab.freedesktop.org/wayland/wayland/-/releases/${version}/downloads/wayland-${version}.tar.xz")
+sha256sums=(64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3)
+
+build() {
+    meson setup "$builddir/wayland" "$srcdir/wayland-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Ddocumentation=false -Dtests=false -Ddtd_validation=false
+    meson compile -C "$builddir/wayland" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$builddir/install" meson install -C "$builddir/wayland" --no-rebuild
+    install -d "$pkgdir/usr/lib"
+    cp -a "$builddir/install/usr/lib"/libwayland-*.so.* "$pkgdir/usr/lib/"
+    install -Dm644 "$srcdir/wayland-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}
