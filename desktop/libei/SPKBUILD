@@ -1,6 +1,6 @@
 name=libei
 version=1.6.0
-release=1
+release=2
 arch=x86_64
 description="Client and server libraries for Wayland input emulation"
 license=MIT

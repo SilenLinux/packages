@@ -1,6 +1,6 @@
 name=cosmic-bg
 version=1.12.0
-release=1
+release=2
 arch=x86_64
 description="Wallpaper service for COSMIC Epoch"
 license=MPL-2.0

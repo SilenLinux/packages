@@ -1,6 +1,6 @@
 name=xwayland
 version=24.1.15
-release=2
+release=3
 arch=x86_64
 description="X11 server for Wayland sessions"
 license=MIT

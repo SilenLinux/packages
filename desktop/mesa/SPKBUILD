@@ -1,6 +1,6 @@
 name=mesa
 version=26.3.2
-release=1
+release=2
 arch=x86_64
 description="Mesa graphics drivers for Intel, AMD, Nouveau and virtual GPUs"
 license=MIT

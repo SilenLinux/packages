@@ -1,6 +1,6 @@
 name=xkeyboard-config
 version=2.49
-release=1
+release=2
 arch=x86_64
 description="XKB keyboard layouts and rules for X11 and Wayland"
 license=MIT

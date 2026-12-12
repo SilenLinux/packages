@@ -47,9 +47,16 @@ makedepends=("gcc" "make")        # build only
 Deps are package names, not file paths. This draft has no version constraints.
 SPK resolves dependencies automatically from the rolling repository.
 
-The live base includes ncurses without a package record. Until base packaging
-covers it, recipes that need ncurses depend on `glibc` at runtime and list
-`ncurses` in `makedepends`.
+Runtime dependencies belong in `depends` even when the live base does not
+yet have an SPK record for them. Do not drop a real dependency to make an
+install succeed. The package builder also records `makedepends` as
+`build_depends` in archive metadata for information; the index and SPK
+dependency resolution use only `depends`.
+
+The live base still lacks SPK ownership records for several packages that
+are installed outside SPK, including `systemd`, `dbus`, `glib` and
+`openssl`. Packages that depend on them can fail dependency resolution on a
+fresh live root until the base ownership migration is complete.
 
 ## Sources
 
@@ -97,11 +104,48 @@ package() {
 Both checksums were checked by downloading the archives on 2026-12-10. The
 recipes haven't been built in CI, and the files say they're examples.
 
+## Installing packages
+
+Clients read the rolling index from
+[the latest signed index](https://github.com/SilenLinux/packages/releases/latest/download/index.signed).
+Configure the URL and public key in `/etc/spk/repository.toml`, then sync and
+install:
+
+```bash
+spk sync
+spk ls -a
+spk search NAME
+spk info NAME
+spk get NAME
+```
+
+`spk get ./FILE.spk` installs a local archive. `spk --root /path/to/silen get
+NAME` installs into a disposable target root. A package is not considered
+covered until its archive is in the signed index; installation can still be
+blocked by missing base ownership records.
+
+## Auditing coverage
+
+Compare every recipe with the signed index:
+
+```bash
+scripts/audit.sh
+scripts/audit.sh /path/to/index.signed
+```
+
+The script downloads the latest index, verifies its Ed25519 signature with the
+production public key, and reports recipes that are missing or whose version
+or release differs from the index. Override `INDEX_URL` or `PUBLIC_KEY` for a
+different repository. It exits nonzero when coverage is incomplete.
+
+As of 2026-12-12, the signed index covers all 59 recipes and all published
+archives pass `spk verify`. Known installation limitations include: missing
+base ownership records, conflicts with the combined `silen-live-audio` base
+package, and the LLVM runtime required by `mesa-build-tools`.
+
 ## Publishing
 
-Use one rolling index. Clients read
-[the latest signed index](https://github.com/SilenLinux/packages/releases/latest/download/index.signed).
-Only an index release should be marked latest.
+Use one rolling index. Only an index release should be marked latest.
 
 Build and test each new archive in a disposable Silen root. Check the
 manifest, runtime dependencies and checksums. Increase the release number

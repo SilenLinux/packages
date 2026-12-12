@@ -1,6 +1,6 @@
 name=cosmic-session
 version=1.12.0
-release=1
+release=2
 arch=x86_64
 description="Login and session startup for COSMIC Epoch"
 license=GPL-3.0-only

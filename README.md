@@ -22,4 +22,7 @@ build image set in `SPK_BUILD_IMAGE`. The official image is still pending.
 GNU Hello has run on the independent live system.
 
 Release archives are uploaded with `scripts/publish.sh`. It also writes the
-signed repository index. See [the publishing steps](docs/SPKBUILD.md#publishing).
+signed repository index. Run `scripts/audit.sh` to compare every recipe with
+the latest published index. See [the publishing
+steps](docs/SPKBUILD.md#publishing) and [install and audit
+usage](docs/SPKBUILD.md#installing-packages).
