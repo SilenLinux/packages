@@ -1,0 +1,23 @@
+name="bison"
+version="3.8.2"
+release=1
+arch="x86_64"
+description="GNU parser generator with a yacc-compatible command"
+license="GPL-3.0-or-later"
+upstream_url="https://www.gnu.org/software/bison/"
+
+depends=("glibc" "m4" "bash")
+makedepends=("gcc" "make")
+source=("https://ftp.gnu.org/gnu/bison/bison-${version}.tar.xz")
+sha256sums=("9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2")
+
+build() {
+    "$srcdir/bison-$version/configure" --prefix=/usr --disable-nls \
+        --without-libtextstyle-prefix
+    make -j"${JOBS:-1}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/bison-$version/COPYING" "$pkgdir/usr/share/licenses/bison/COPYING"
+}

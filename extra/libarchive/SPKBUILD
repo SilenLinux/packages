@@ -1,0 +1,24 @@
+name="libarchive"
+version="3.8.11"
+release=1
+arch="x86_64"
+description="Multi-format archive library and bsdtar, bsdcpio and bsdunzip tools"
+license="BSD-2-Clause AND BSD-3-Clause"
+upstream_url="https://www.libarchive.org/"
+
+depends=("glibc" "libbz2" "libxml2" "openssl" "xz" "zlib" "zstd")
+makedepends=("gcc" "make" "pkgconf")
+source=("https://github.com/libarchive/libarchive/releases/download/v${version}/libarchive-${version}.tar.xz")
+sha256sums=("a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2")
+
+build() {
+    "$srcdir/libarchive-$version/configure" --prefix=/usr --disable-static \
+        --with-bz2lib --with-xml2 --with-openssl --with-lzma --with-zstd --with-zlib \
+        --without-lz4 --without-lzo2 --without-nettle --without-expat
+    make -j"${JOBS:-1}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/libarchive-$version/COPYING" "$pkgdir/usr/share/licenses/libarchive/COPYING"
+}
