@@ -1,0 +1,22 @@
+name="ninja"
+version="1.13.2"
+release=1
+arch="x86_64"
+description="Ninja build runner"
+license="Apache-2.0"
+upstream_url="https://ninja-build.org/"
+
+depends=("glibc" "libgcc" "libstdc++")
+makedepends=("gcc" "python")
+source=("https://github.com/ninja-build/ninja/archive/refs/tags/v${version}.tar.gz")
+sha256sums=("974d6b2f4eeefa25625d34da3cb36bdcebe7fbce40f4c16ac0835fd1c0cbae17")
+
+build() {
+    cd "$srcdir/ninja-$version"
+    python3 configure.py --bootstrap
+}
+
+package() {
+    install -Dm755 "$srcdir/ninja-$version/ninja" "$pkgdir/usr/bin/ninja"
+    install -Dm644 "$srcdir/ninja-$version/COPYING" "$pkgdir/usr/share/licenses/ninja/COPYING"
+}

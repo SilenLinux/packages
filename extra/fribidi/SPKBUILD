@@ -1,0 +1,23 @@
+name="fribidi"
+version="1.0.18"
+release=1
+arch="x86_64"
+description="Unicode bidirectional text layout library and command"
+license="LGPL-2.1-or-later"
+upstream_url="https://github.com/fribidi/fribidi"
+
+depends=("glibc")
+makedepends=("gcc" "meson" "ninja")
+source=("https://github.com/fribidi/fribidi/releases/download/v${version}/fribidi-${version}.tar.xz")
+sha256sums=("1de5e8073d035388b71d0b2d452b1da1f8caeea8a7702997b401fe1b6250727f")
+
+build() {
+    meson setup "$builddir/build" "$srcdir/fribidi-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release --wrap-mode=nodownload -Ddocs=false -Dtests=false
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/fribidi-$version/COPYING" "$pkgdir/usr/share/licenses/fribidi/COPYING"
+}

@@ -1,0 +1,22 @@
+name="libxtst"
+version="1.2.6"
+release=1
+arch="x86_64"
+description="X11 Record and XTEST extension client library"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=("glibc" "libx11" "libxext" "libxi")
+makedepends=("gcc" "make" "pkgconf" "xorgproto")
+source=("https://www.x.org/releases/individual/lib/libXtst-${version}.tar.xz")
+sha256sums=("f94f0b37c07d80d877f3eda2c2405cc7e62aa9842f6310354aa349e3d66a4fe5")
+
+build() {
+    "$srcdir/libXtst-$version/configure" --prefix=/usr --disable-static --without-xmlto
+    make -j"${JOBS:-4}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/libXtst-$version/COPYING" "$pkgdir/usr/share/licenses/libxtst/COPYING"
+}

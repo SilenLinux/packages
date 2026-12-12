@@ -1,0 +1,23 @@
+name="libxml2"
+version="2.15.4"
+release=1
+arch="x86_64"
+description="XML parser library and command-line tools"
+license="MIT"
+upstream_url="https://gnome.pages.gitlab.gnome.org/libxml2/"
+
+depends=("glibc")
+makedepends=("gcc" "make")
+source=("https://download.gnome.org/sources/libxml2/2.15/libxml2-${version}.tar.xz")
+sha256sums=("98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821")
+
+build() {
+    "$srcdir/libxml2-$version/configure" --prefix=/usr --disable-static \
+        --without-python --without-zlib --without-lzma --without-icu
+    make -j"${JOBS:-4}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/libxml2-$version/Copyright" "$pkgdir/usr/share/licenses/libxml2/Copyright"
+}

@@ -1,0 +1,28 @@
+name="meson"
+version="1.12.1"
+release=1
+arch="x86_64"
+description="Meson build system"
+license="Apache-2.0"
+upstream_url="https://mesonbuild.com/"
+
+depends=("python" "ninja" "bash")
+makedepends=()
+source=("https://github.com/mesonbuild/meson/releases/download/${version}/meson-${version}.tar.gz")
+sha256sums=("ab0a6ca09f8ef70c564c8241fb5a23957886a0b53fb58412b5e07eaf07dba743")
+
+build() {
+    python3 "$srcdir/meson-$version/meson.py" --version
+}
+
+package() {
+    install -d "$pkgdir/usr/share/meson" "$pkgdir/usr/bin"
+    cp -R "$srcdir/meson-$version/mesonbuild" "$pkgdir/usr/share/meson/"
+    cat > "$pkgdir/usr/bin/meson" <<'WRAPPER'
+#!/usr/bin/bash
+export PYTHONPATH=/usr/share/meson
+exec /usr/bin/python3 -m mesonbuild.mesonmain "$@"
+WRAPPER
+    chmod 755 "$pkgdir/usr/bin/meson"
+    install -Dm644 "$srcdir/meson-$version/COPYING" "$pkgdir/usr/share/licenses/meson/COPYING"
+}
