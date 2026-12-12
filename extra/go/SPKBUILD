@@ -1,0 +1,24 @@
+name="go"
+version="1.27.5"
+release=1
+arch="x86_64"
+description="Go compiler and standard library from the official Go distribution"
+license="BSD-3-Clause"
+upstream_url="https://go.dev/"
+
+depends=("glibc" "ca-certificates")
+makedepends=()
+source=("https://go.dev/dl/go${version}.linux-amd64.tar.gz")
+sha256sums=("174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91")
+
+build() {
+    "$srcdir/go/bin/go" version
+}
+
+package() {
+    install -d "$pkgdir/usr/lib/go" "$pkgdir/usr/bin"
+    cp -R "$srcdir/go/." "$pkgdir/usr/lib/go/"
+    ln -s ../lib/go/bin/go "$pkgdir/usr/bin/go"
+    ln -s ../lib/go/bin/gofmt "$pkgdir/usr/bin/gofmt"
+    install -Dm644 "$srcdir/go/LICENSE" "$pkgdir/usr/share/licenses/go/LICENSE"
+}

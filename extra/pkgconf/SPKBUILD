@@ -1,0 +1,23 @@
+name="pkgconf"
+version="3.0.11"
+release=1
+arch="x86_64"
+description="Find compiler and linker flags from pkg-config metadata"
+license="ISC"
+upstream_url="https://github.com/pkgconf/pkgconf"
+
+depends=("glibc")
+makedepends=("gcc" "make")
+source=("https://distfiles.ariadne.space/pkgconf/pkgconf-${version}.tar.xz")
+sha256sums=("d0cd841bc8e55b9da888106c00dc256d05b7d1d8e5a46f4be4eb4c5125bd2dc4")
+
+build() {
+    "$srcdir/pkgconf-$version/configure" --prefix=/usr --disable-static
+    make -j"${JOBS:-4}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    ln -s pkgconf "$pkgdir/usr/bin/pkg-config"
+    install -Dm644 "$srcdir/pkgconf-$version/COPYING" "$pkgdir/usr/share/licenses/pkgconf/COPYING"
+}

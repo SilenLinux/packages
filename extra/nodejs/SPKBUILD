@@ -1,0 +1,26 @@
+name="nodejs"
+version="26.15.0"
+release=1
+arch="x86_64"
+description="Node.js LTS JavaScript runtime and npm from the official distribution"
+license="MIT"
+upstream_url="https://nodejs.org/"
+
+depends=("glibc" "libgcc" "libstdc++" "libatomic" "coreutils" "bash" "ca-certificates")
+makedepends=()
+source=("https://nodejs.org/dist/v${version}/node-v${version}-linux-x64.tar.xz")
+sha256sums=("8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6")
+
+build() {
+    "$srcdir/node-v${version}-linux-x64/bin/node" --version
+}
+
+package() {
+    local upstream="$srcdir/node-v${version}-linux-x64" tool
+    install -d "$pkgdir/usr/lib/nodejs" "$pkgdir/usr/bin"
+    cp -R "$upstream/." "$pkgdir/usr/lib/nodejs/"
+    for tool in node npm npx; do
+        ln -s "../lib/nodejs/bin/$tool" "$pkgdir/usr/bin/$tool"
+    done
+    install -Dm644 "$upstream/LICENSE" "$pkgdir/usr/share/licenses/nodejs/LICENSE"
+}

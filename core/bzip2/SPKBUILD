@@ -1,0 +1,27 @@
+name="bzip2"
+version="1.0.8"
+release=1
+arch="x86_64"
+description="bzip2 compression, decompression and recovery tools"
+license="bzip2-1.0.6"
+upstream_url="https://sourceware.org/bzip2/"
+
+depends=("glibc")
+makedepends=("gcc" "make" "diffutils")
+source=("https://sourceware.org/pub/bzip2/bzip2-${version}.tar.gz")
+sha256sums=("ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269")
+
+build() {
+    cd "$srcdir/bzip2-$version"
+    make -j"${JOBS:-4}" CFLAGS="-O2 -std=gnu17 -D_FILE_OFFSET_BITS=64"
+}
+
+package() {
+    cd "$srcdir/bzip2-$version"
+    install -Dm755 bzip2 "$pkgdir/usr/bin/bzip2"
+    install -Dm755 bzip2recover "$pkgdir/usr/bin/bzip2recover"
+    ln -s bzip2 "$pkgdir/usr/bin/bunzip2"
+    ln -s bzip2 "$pkgdir/usr/bin/bzcat"
+    install -Dm644 bzip2.1 "$pkgdir/usr/share/man/man1/bzip2.1"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/bzip2/LICENSE"
+}

@@ -1,0 +1,22 @@
+name="libuv"
+version="1.53.0"
+release=1
+arch="x86_64"
+description="Asynchronous I/O and event loop library"
+license="MIT"
+upstream_url="https://libuv.org/"
+
+depends=("glibc")
+makedepends=("gcc" "make")
+source=("https://dist.libuv.org/dist/v${version}/libuv-v${version}-dist.tar.gz")
+sha256sums=("21425fa398be98b51181a1885df31428092d5435c4373a396351e427322e5f1b")
+
+build() {
+    "$srcdir/libuv-$version/configure" --prefix=/usr --disable-static
+    make -j"${JOBS:-4}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/libuv-$version/LICENSE" "$pkgdir/usr/share/licenses/libuv/LICENSE"
+}
