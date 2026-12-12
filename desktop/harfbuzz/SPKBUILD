@@ -1,0 +1,30 @@
+name="harfbuzz"
+version="15.2.0"
+release=1
+arch="x86_64"
+description="OpenType text shaping libraries"
+license="MIT"
+upstream_url="https://harfbuzz.github.io/"
+
+depends=("glibc" "glib" "freetype")
+makedepends=("gcc" "meson" "ninja" "pkgconf")
+source=("https://github.com/harfbuzz/harfbuzz/releases/download/${version}/harfbuzz-${version}.tar.xz")
+sha256sums=("e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb")
+
+build() {
+    meson setup "$builddir/build" "$srcdir/harfbuzz-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload \
+        -Dfreetype=enabled -Dglib=enabled -Dgobject=enabled -Dintrospection=disabled \
+        -Ddocs=disabled -Dtests=disabled -Dutilities=disabled -Dgpu=disabled \
+        -Draster=disabled -Dvector=disabled -Dcairo=disabled -Dchafa=disabled \
+        -Dicu=disabled
+    meson compile -C "$builddir/build" -j "${JOBS:-1}"
+}
+
+package() {
+    local license_file
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    for license_file in COPYING; do
+        install -Dm644 "$srcdir/harfbuzz-$version/$license_file" "$pkgdir/usr/share/licenses/harfbuzz/$license_file"
+    done
+}

@@ -1,0 +1,23 @@
+name="xorgproto"
+version="2026.1"
+release=1
+arch="x86_64"
+description="X11 protocol headers and pkg-config metadata"
+license="MIT AND X11"
+upstream_url="https://www.x.org/"
+
+depends=()
+makedepends=("gcc" "make")
+source=("https://www.x.org/releases/individual/proto/xorgproto-${version}.tar.xz")
+sha256sums=("f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290")
+
+build() {
+    "$srcdir/xorgproto-$version/configure" --prefix=/usr
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -d "$pkgdir/usr/share/licenses/xorgproto"
+    install -m644 "$srcdir/xorgproto-$version"/COPYING-* "$pkgdir/usr/share/licenses/xorgproto/"
+}

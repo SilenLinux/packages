@@ -1,0 +1,27 @@
+name="libbz2"
+version="1.0.8"
+release=1
+arch="x86_64"
+description="Shared library and header for bzip2 compression"
+license="bzip2-1.0.6"
+upstream_url="https://sourceware.org/bzip2/"
+
+depends=("glibc")
+makedepends=("gcc" "make")
+source=("https://sourceware.org/pub/bzip2/bzip2-${version}.tar.gz")
+sha256sums=("ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269")
+
+build() {
+    cd "$srcdir/bzip2-$version"
+    make -f Makefile-libbz2_so -j"${JOBS:-1}" \
+        CFLAGS="-fPIC -O2 -std=gnu17 -D_FILE_OFFSET_BITS=64"
+}
+
+package() {
+    cd "$srcdir/bzip2-$version"
+    install -Dm755 libbz2.so.1.0.8 "$pkgdir/usr/lib/libbz2.so.1.0.8"
+    ln -s libbz2.so.1.0.8 "$pkgdir/usr/lib/libbz2.so.1.0"
+    ln -s libbz2.so.1.0 "$pkgdir/usr/lib/libbz2.so"
+    install -Dm644 bzlib.h "$pkgdir/usr/include/bzlib.h"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/libbz2/LICENSE"
+}
