@@ -1,0 +1,26 @@
+name="git"
+version="2.56.1"
+release=1
+arch="x86_64"
+description="Distributed version control system"
+license="GPL-2.0-only"
+upstream_url="https://git-scm.com/"
+
+depends=("bash" "ca-certificates" "curl" "expat" "glibc" "openssl" "zlib")
+makedepends=("gcc" "make" "pkgconf")
+source=("https://cdn.kernel.org/pub/software/scm/git/git-${version}.tar.xz")
+sha256sums=("f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f")
+
+git_make_args=(prefix=/usr sysconfdir=/etc INSTALL_SYMLINKS=YesPlease NO_GETTEXT=YesPlease
+               NO_RUST=YesPlease NO_PERL=YesPlease NO_PYTHON=YesPlease NO_TCLTK=YesPlease)
+
+build() {
+    cd "$srcdir/git-$version"
+    make -j"${JOBS:-2}" "${git_make_args[@]}"
+}
+
+package() {
+    cd "$srcdir/git-$version"
+    make "${git_make_args[@]}" DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/git/COPYING"
+}

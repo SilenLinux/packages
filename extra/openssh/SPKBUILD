@@ -1,0 +1,28 @@
+name="openssh"
+version="10.6p2"
+release=1
+arch="x86_64"
+description="Secure Shell client, server and file transfer tools"
+license="SSH-OpenSSH"
+upstream_url="https://www.openssh.com/"
+
+depends=("glibc" "openssl" "systemd" "zlib" "libxcrypt")
+makedepends=("gcc" "make" "pkgconf")
+source=("https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-${version}.tar.gz")
+sha256sums=("9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b")
+
+build() {
+    "$srcdir/openssh-$version/configure" --prefix=/usr --sbindir=/usr/bin \
+        --sysconfdir=/etc/ssh --libexecdir=/usr/lib/openssh --with-privsep-path=/var/empty/sshd
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install-nokeys
+    rmdir "$pkgdir/var/empty/sshd" "$pkgdir/var/empty" "$pkgdir/var"
+    chmod 0755 "$pkgdir/usr/lib/openssh/ssh-keysign"
+    install -d "$pkgdir/usr/lib/sysusers.d" "$pkgdir/usr/lib/tmpfiles.d"
+    printf '%s\n' 'u sshd - "OpenSSH privilege separation" /var/empty/sshd -' > "$pkgdir/usr/lib/sysusers.d/openssh.conf"
+    printf '%s\n' 'd /var/empty/sshd 0755 root root -' > "$pkgdir/usr/lib/tmpfiles.d/openssh.conf"
+    install -Dm644 "$srcdir/openssh-$version/LICENCE" "$pkgdir/usr/share/licenses/openssh/LICENCE"
+}
