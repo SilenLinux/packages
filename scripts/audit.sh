@@ -58,7 +58,8 @@ if command -v openssl >/dev/null && command -v xxd >/dev/null; then
         exit 1
     fi
 else
-    echo 'audit: warning: openssl and xxd are needed to verify the index signature' >&2
+    echo 'audit: openssl and xxd are required to verify the index signature' >&2
+    exit 2
 fi
 
 awk '
