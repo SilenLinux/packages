@@ -1,0 +1,54 @@
+name="firefox"
+version="162.0"
+release=1
+arch="x86_64"
+description="Mozilla Firefox web browser from the official Linux binary archive"
+license="MPL-2.0"
+upstream_url="https://www.mozilla.org/firefox/"
+
+depends=(
+    "alsa-lib" "at-spi2-core" "bash" "ca-certificates" "cairo" "dbus" "dejavu-fonts"
+    "fontconfig" "freetype" "gdk-pixbuf" "glib" "glibc" "gtk3" "libgcc"
+    "libstdc++" "libx11" "libxcb" "libxcomposite" "libxcursor" "libxdamage"
+    "libxext" "libxfixes" "libxi" "libxrandr" "libxrender" "pango"
+)
+makedepends=()
+source=("https://archive.mozilla.org/pub/firefox/releases/${version}/linux-x86_64/en-US/firefox-${version}.tar.xz")
+sha256sums=("3cd015b2a42a2ae679680bfc711c3fcc1e18efc76c0c1a91e3a020b5a1747c03")
+
+build() {
+    "$srcdir/firefox/firefox" --version
+}
+
+package() {
+    local upstream="$srcdir/firefox"
+    local schemas="$builddir/gtk-schemas"
+    install -d "$pkgdir/usr/lib/firefox/"{distribution,gtk-schemas} \
+        "$pkgdir/usr/bin" "$pkgdir/usr/share/applications" "$schemas"
+    cp -R "$upstream/." "$pkgdir/usr/lib/firefox/"
+    cp /usr/share/glib-2.0/schemas/org.gtk.Settings.*.gschema.xml "$schemas/"
+    glib-compile-schemas --strict --targetdir="$pkgdir/usr/lib/firefox/gtk-schemas" "$schemas"
+    cat > "$pkgdir/usr/bin/firefox" <<'WRAPPER'
+#!/usr/bin/bash
+export GSETTINGS_SCHEMA_DIR="${GSETTINGS_SCHEMA_DIR:-/usr/lib/firefox/gtk-schemas}"
+exec /usr/lib/firefox/firefox "$@"
+WRAPPER
+    chmod 755 "$pkgdir/usr/bin/firefox"
+    install -Dm644 "$upstream/browser/chrome/icons/default/default128.png" \
+        "$pkgdir/usr/share/icons/hicolor/128x128/apps/firefox.png"
+    cat > "$pkgdir/usr/lib/firefox/distribution/policies.json" <<'POLICY'
+{"policies":{"DisableAppUpdate":true}}
+POLICY
+    cat > "$pkgdir/usr/share/applications/firefox.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Firefox
+Comment=Browse the web
+Exec=firefox %u
+Icon=firefox
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupNotify=true
+DESKTOP
+}

@@ -1,0 +1,33 @@
+name="gtk3"
+version="3.24.52"
+release=1
+arch="x86_64"
+description="GTK 3 graphical toolkit for Wayland and X11"
+license="LGPL-2.1-or-later"
+upstream_url="https://www.gtk.org/"
+
+depends=(
+    "glibc" "glib" "at-spi2-core" "cairo" "fontconfig" "freetype" "fribidi"
+    "gdk-pixbuf" "harfbuzz" "libepoxy" "libx11" "libxcomposite" "libxcursor" "libxdamage"
+    "libxext" "libxfixes" "libxi" "libxkbcommon" "libxrandr" "libxrender" "pango"
+    "wayland"
+)
+makedepends=("gcc" "meson" "ninja" "pkgconf" "wayland-protocols" "wayland-scanner")
+source=("https://download.gnome.org/sources/gtk/3.24/gtk-${version}.tar.xz")
+sha256sums=("80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f")
+
+build() {
+    meson setup "$builddir/build" "$srcdir/gtk-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload \
+        -Dwayland_backend=true -Dx11_backend=true -Dxinerama=no -Dintrospection=false \
+        -Ddemos=false -Dexamples=false -Dtests=false -Dcolord=no
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    local license_file
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    for license_file in COPYING; do
+        install -Dm644 "$srcdir/gtk-$version/$license_file" "$pkgdir/usr/share/licenses/gtk3/$license_file"
+    done
+}
