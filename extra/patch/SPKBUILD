@@ -1,0 +1,22 @@
+name="patch"
+version="2.8.1"
+release=1
+arch="x86_64"
+description="Apply changes from diff files"
+license="GPL-3.0-or-later"
+upstream_url="https://www.gnu.org/software/patch/"
+
+depends=("glibc")
+makedepends=("gcc" "make")
+source=("https://ftp.gnu.org/gnu/patch/patch-${version}.tar.xz")
+sha256sums=("3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17")
+
+build() {
+    "$srcdir/patch-$version/configure" --prefix=/usr
+    make -j"${JOBS:-4}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/patch-$version/COPYING" "$pkgdir/usr/share/licenses/patch/COPYING"
+}

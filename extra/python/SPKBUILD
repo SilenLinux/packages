@@ -1,0 +1,38 @@
+name="python"
+version="3.14.11"
+release=1
+arch="x86_64"
+description="CPython and pip from Astral's Python Build Standalone distribution"
+license="Python-2.0 AND MIT"
+upstream_url="https://github.com/astral-sh/python-build-standalone"
+
+depends=("glibc" "ca-certificates" "bash")
+makedepends=()
+source=("https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-${version}%2B20261211-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz")
+sha256sums=("aaa35bdf0d0e1319bebdeb87b480c990ad47aecf3d76ac20bcfcb4f482907aaa")
+
+build() {
+    "$srcdir/python/bin/python3" --version
+}
+
+package() {
+    local tool
+    install -d "$pkgdir/usr/lib/python" "$pkgdir/usr/bin"
+    cp -R "$srcdir/python/." "$pkgdir/usr/lib/python/"
+    for tool in python python3 python3.14; do
+        ln -s ../lib/python/bin/python3.14 "$pkgdir/usr/bin/$tool"
+    done
+    cat > "$pkgdir/usr/bin/pip3" <<'WRAPPER'
+#!/usr/bin/bash
+exec /usr/bin/python3 -m pip "$@"
+WRAPPER
+    chmod 755 "$pkgdir/usr/bin/pip3"
+    ln -s pip3 "$pkgdir/usr/bin/pip"
+    cat > "$pkgdir/usr/lib/python/lib/python3.14/sitecustomize.py" <<'PYTHON'
+import os
+
+if not os.path.isfile("/etc/ssl/cert.pem"):
+    os.environ.setdefault("SSL_CERT_FILE", "/etc/ssl/certs/ca-certificates.crt")
+PYTHON
+    install -Dm644 "$srcdir/python/lib/python3.14/LICENSE.txt" "$pkgdir/usr/share/licenses/python/LICENSE.txt"
+}

@@ -1,0 +1,22 @@
+name="m4"
+version="1.4.21"
+release=1
+arch="x86_64"
+description="GNU macro processor"
+license="GPL-3.0-or-later"
+upstream_url="https://www.gnu.org/software/m4/"
+
+depends=("glibc")
+makedepends=("gcc" "make")
+source=("https://ftp.gnu.org/gnu/m4/m4-${version}.tar.xz")
+sha256sums=("f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66")
+
+build() {
+    "$srcdir/m4-$version/configure" --prefix=/usr
+    make -j"${JOBS:-4}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/m4-$version/COPYING" "$pkgdir/usr/share/licenses/m4/COPYING"
+}
