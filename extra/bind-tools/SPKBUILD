@@ -1,0 +1,30 @@
+name="bind-tools"
+version="9.20.31"
+release=1
+arch="x86_64"
+description="ISC BIND DNS client tools dig, host and nslookup"
+license="MPL-2.0"
+upstream_url="https://www.isc.org/bind/"
+
+depends=("glibc" "liburcu" "libuv" "openssl")
+makedepends=("gcc" "make" "pkgconf" "libcap")
+source=("https://downloads.isc.org/isc/bind9/${version}/bind-${version}.tar.xz")
+sha256sums=("9bfecd503ec79209d321053689c794da9f8dba993a24e9cd6bd7aa87cdf4122f")
+
+build() {
+    "$srcdir/bind-$version/configure" --prefix=/usr --libdir=/usr/lib/bind-tools --disable-static \
+        --disable-doh --disable-geoip --without-cmocka --without-jemalloc \
+        --without-gssapi --without-json-c --without-libxml2 --without-lmdb \
+        --without-readline --without-zlib
+    make -j"${JOBS:-4}" -C lib
+    make -j"${JOBS:-4}" -C bin/dig
+}
+
+package() {
+    local libraries="$builddir/library-install/usr/lib/bind-tools"
+    make -C lib DESTDIR="$builddir/library-install" install
+    install -d "$pkgdir/usr/lib/bind-tools"
+    cp -P "$libraries/"lib{isc,dns,isccfg,ns}-*.so* "$pkgdir/usr/lib/bind-tools/"
+    make -C bin/dig DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/bind-$version/LICENSE" "$pkgdir/usr/share/licenses/bind-tools/LICENSE"
+}
