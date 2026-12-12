@@ -1,0 +1,28 @@
+name="at-spi2-core"
+version="2.60.8"
+release=1
+arch="x86_64"
+description="ATK interfaces and the AT-SPI accessibility bridge"
+license="LGPL-2.1-or-later"
+upstream_url="https://gitlab.gnome.org/GNOME/at-spi2-core"
+
+depends=("glibc" "glib" "dbus" "libxml2" "libx11" "libxi" "libxtst" "libxext")
+makedepends=("gcc" "meson" "ninja" "pkgconf")
+source=("https://download.gnome.org/sources/at-spi2-core/2.60/at-spi2-core-${version}.tar.xz")
+sha256sums=("734ff15eca318cdeac630315b92f04a6cf9baf60eee2e9fe771ae979546f76e5")
+
+build() {
+    meson setup "$builddir/build" "$srcdir/at-spi2-core-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release --wrap-mode=nodownload \
+        -Dintrospection=disabled -Dgtk2_atk_adaptor=false -Dx11=enabled \
+        -Ddefault_bus=dbus-daemon -Duse_systemd=false
+    meson compile -C "$builddir/build" -j "${JOBS:-1}"
+}
+
+package() {
+    local license_file
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    for license_file in COPYING; do
+        install -Dm644 "$srcdir/at-spi2-core-$version/$license_file" "$pkgdir/usr/share/licenses/at-spi2-core/$license_file"
+    done
+}

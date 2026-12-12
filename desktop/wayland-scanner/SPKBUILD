@@ -1,0 +1,24 @@
+name="wayland-scanner"
+version="1.26.0"
+release=1
+arch="x86_64"
+description="Generate Wayland protocol headers and C code from XML"
+license="MIT"
+upstream_url="https://wayland.freedesktop.org/"
+
+depends=("glibc" "expat")
+makedepends=("gcc" "meson" "ninja" "pkgconf")
+source=("https://gitlab.freedesktop.org/wayland/wayland/-/releases/${version}/downloads/wayland-${version}.tar.xz")
+sha256sums=("64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3")
+
+build() {
+    meson setup "$builddir/build" "$srcdir/wayland-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release --wrap-mode=nodownload -Dscanner=true -Dlibraries=false \
+        -Ddocumentation=false -Dtests=false -Ddtd_validation=false
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/wayland-$version/COPYING" "$pkgdir/usr/share/licenses/wayland-scanner/COPYING"
+}
