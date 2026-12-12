@@ -1,0 +1,28 @@
+name="pango"
+version="1.57.1"
+release=1
+arch="x86_64"
+description="Layout and rendering libraries for international text"
+license="LGPL-2.1-or-later"
+upstream_url="https://www.pango.org/"
+
+depends=("glibc" "glib" "cairo" "fontconfig" "freetype" "fribidi" "harfbuzz" "libx11" "libxrender")
+makedepends=("gcc" "meson" "ninja" "pkgconf")
+source=("https://download.gnome.org/sources/pango/1.57/pango-${version}.tar.xz")
+sha256sums=("e65d6d117080dc3aeeb7d8b4b3b518f7383aa2e6cfce23117c623cd624764c2f")
+
+build() {
+    meson setup "$builddir/build" "$srcdir/pango-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release --wrap-mode=nodownload \
+        -Ddocumentation=false -Dintrospection=disabled -Dbuild-testsuite=false \
+        -Dbuild-examples=false -Dlibthai=disabled -Dxft=disabled
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    local license_file
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    for license_file in COPYING; do
+        install -Dm644 "$srcdir/pango-$version/$license_file" "$pkgdir/usr/share/licenses/pango/$license_file"
+    done
+}

@@ -1,0 +1,23 @@
+name="libevent"
+version="2.1.13"
+release=1
+arch="x86_64"
+description="Event notification and asynchronous I/O libraries"
+license="BSD-3-Clause"
+upstream_url="https://libevent.org/"
+
+depends=("glibc" "openssl")
+makedepends=("gcc" "make" "pkgconf")
+source=("https://github.com/libevent/libevent/releases/download/release-${version}-stable/libevent-${version}-stable.tar.gz")
+sha256sums=("f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c")
+
+build() {
+    "$srcdir/libevent-$version-stable/configure" --prefix=/usr --disable-static \
+        --disable-samples --disable-libevent-regress
+    make -j"${JOBS:-1}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" dist_bin_SCRIPTS= install
+    install -Dm644 "$srcdir/libevent-$version-stable/LICENSE" "$pkgdir/usr/share/licenses/libevent/LICENSE"
+}
