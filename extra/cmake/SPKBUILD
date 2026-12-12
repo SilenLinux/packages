@@ -1,0 +1,25 @@
+name="cmake"
+version="4.5.1"
+release=1
+arch="x86_64"
+description="CMake, CTest and CPack command-line build tools from Kitware"
+license="BSD-3-Clause"
+upstream_url="https://cmake.org/"
+
+depends=("ca-certificates" "glibc")
+makedepends=()
+source=("https://github.com/Kitware/CMake/releases/download/v${version}/cmake-${version}-linux-x86_64.tar.gz")
+sha256sums=("83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d")
+
+build() {
+    "$srcdir/cmake-$version-linux-x86_64/bin/cmake" --version
+}
+
+package() {
+    local bundle="$srcdir/cmake-$version-linux-x86_64"
+    install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/"{doc,man}
+    install -m755 "$bundle/bin/"{cmake,ccmake,cpack,ctest} "$pkgdir/usr/bin/"
+    cp -R "$bundle/share/." "$pkgdir/usr/share/"
+    cp -R "$bundle/doc/." "$pkgdir/usr/share/doc/"
+    cp -R "$bundle/man/." "$pkgdir/usr/share/man/"
+}

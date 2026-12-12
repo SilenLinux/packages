@@ -1,0 +1,22 @@
+name="dosfstools"
+version="4.2"
+release=1
+arch="x86_64"
+description="Create, check and label FAT filesystems"
+license="GPL-3.0-or-later"
+upstream_url="https://github.com/dosfstools/dosfstools"
+
+depends=("glibc")
+makedepends=("gcc" "make")
+source=("https://github.com/dosfstools/dosfstools/releases/download/v${version}/dosfstools-${version}.tar.gz")
+sha256sums=("64926eebf90092dca21b14259a5301b7b98e7b1943e8a201c7d726084809b527")
+
+build() {
+    "$srcdir/dosfstools-$version/configure" --prefix=/usr --sbindir=/usr/bin --enable-compat-symlinks
+    make -j"${JOBS:-1}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/dosfstools-$version/COPYING" "$pkgdir/usr/share/licenses/dosfstools/COPYING"
+}

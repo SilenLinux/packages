@@ -1,0 +1,24 @@
+name="wget"
+version="1.25.0"
+release=2
+arch="x86_64"
+description="GNU command-line HTTP, HTTPS and FTP downloader"
+license="GPL-3.0-or-later WITH OpenSSL-exception"
+upstream_url="https://www.gnu.org/software/wget/"
+
+depends=("ca-certificates" "glibc" "openssl" "pcre2" "zlib")
+makedepends=("gcc" "make" "pkgconf")
+source=("https://ftp.gnu.org/gnu/wget/wget-${version}.tar.gz")
+sha256sums=("766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784")
+
+build() {
+    "$srcdir/wget-$version/configure" --prefix=/usr --sysconfdir=/etc \
+        --with-ssl=openssl --without-libpsl --disable-iri --disable-nls
+    make -j"${JOBS:-2}" MAKEINFO=true
+}
+
+package() {
+    make DESTDIR="$pkgdir" MAKEINFO=true install
+    printf '\nca_certificate = /etc/ssl/certs/ca-certificates.crt\n' >> "$pkgdir/etc/wgetrc"
+    install -Dm644 "$srcdir/wget-$version/COPYING" "$pkgdir/usr/share/licenses/wget/COPYING"
+}
