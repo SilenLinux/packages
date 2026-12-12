@@ -1,0 +1,27 @@
+name=cosmic-randr
+version=1.12.0
+release=1
+arch=x86_64
+description="Display configuration for COSMIC"
+license=MPL-2.0
+upstream_url="https://github.com/pop-os/cosmic-randr"
+
+_revision=51d8089a5d3c32470a54621ede580e499cd1e93e
+source=("https://codeload.github.com/pop-os/$name/tar.gz/${_revision}")
+sha256sums=(210f0b014ed71981f53dec6b380899095e6c65e63a5af55750234d300b949d9f)
+depends=(glibc libgcc)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu -p cosmic-randr-cli
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}
