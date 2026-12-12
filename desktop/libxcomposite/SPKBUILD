@@ -1,0 +1,22 @@
+name="libxcomposite"
+version="0.4.7"
+release=1
+arch="x86_64"
+description="X11 Composite extension client library"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=("glibc" "libx11")
+makedepends=("gcc" "make" "pkgconf" "xorgproto" "libxfixes")
+source=("https://www.x.org/releases/individual/lib/libXcomposite-${version}.tar.xz")
+sha256sums=("8bdf310967f484503fa51714cf97bff0723d9b673e0eecbf92b3f97c060c8ccb")
+
+build() {
+    "$srcdir/libXcomposite-$version/configure" --prefix=/usr --disable-static --without-xmlto
+    make -j"${JOBS:-4}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/libXcomposite-$version/COPYING" "$pkgdir/usr/share/licenses/libxcomposite/COPYING"
+}

@@ -1,0 +1,22 @@
+name="libxdamage"
+version="1.1.7"
+release=1
+arch="x86_64"
+description="X11 Damage extension client library"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=("glibc" "libx11" "libxfixes")
+makedepends=("gcc" "make" "pkgconf" "xorgproto")
+source=("https://www.x.org/releases/individual/lib/libXdamage-${version}.tar.xz")
+sha256sums=("127067f521d3ee467b97bcb145aeba1078e2454d448e8748eb984d5b397bde24")
+
+build() {
+    "$srcdir/libXdamage-$version/configure" --prefix=/usr --disable-static
+    make -j"${JOBS:-4}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/libXdamage-$version/COPYING" "$pkgdir/usr/share/licenses/libxdamage/COPYING"
+}
