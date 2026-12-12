@@ -1,0 +1,28 @@
+name=cosmic-files
+version=1.12.0
+release=1
+arch=x86_64
+description="COSMIC desktop component cosmic-files"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-files"
+
+_revision=f120c0cc6f994b577e88943f7cd98dd561561400
+source=("https://codeload.github.com/pop-os/$name/tar.gz/${_revision}")
+sha256sums=(ae449010e868c9fdb35b1baaaf7e736c04f82b0141323709c7833f7f810a076a)
+depends=(glibc libgcc libxkbcommon)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu --no-default-features --features bzip2,dbus-config,desktop,gvfs,io-uring,lzma-rust2,notify,wayland
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu -p cosmic-files-applet -p cosmic-files-thumbnailer
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

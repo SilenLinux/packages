@@ -1,0 +1,31 @@
+name=cosmic-applets
+version=1.12.0
+release=1
+arch=x86_64
+description="COSMIC desktop component cosmic-applets"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-applets"
+
+_revision=c0fca14c85d3f0f2c32065dbc5b3c6382afe89d8
+source=("https://codeload.github.com/pop-os/$name/tar.gz/${_revision}")
+sha256sums=(e2dbca5253b4d09210824fc4b1524b63f50a52a23f4660e0139e8a1598fe22b1)
+depends=(glibc libgcc libxkbcommon cosmic-panel cosmic-settings-daemon)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    for link in "$pkgdir"/usr/bin/*; do
+        if [[ -L $link ]]; then ln -sfn cosmic-applets "$link"; fi
+    done
+    sed -i '/"firefox"/d; /CosmicStore/d' "$pkgdir/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

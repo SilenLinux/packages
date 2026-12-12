@@ -1,0 +1,27 @@
+name=cosmic-osd
+version=1.12.0
+release=1
+arch=x86_64
+description="COSMIC desktop component cosmic-osd"
+license=GPL-3.0-or-later
+upstream_url="https://github.com/pop-os/cosmic-osd"
+
+_revision=3d8f746c02a3720a713bad0ec2fa21d280f2ed81
+source=("https://codeload.github.com/pop-os/$name/tar.gz/${_revision}")
+sha256sums=(28a1e27c55029c780cec3a5869d0f9594e690bbc7bd3468243de37422ce14937)
+depends=(glibc libgcc libxkbcommon)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

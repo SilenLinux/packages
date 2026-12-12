@@ -1,88 +1,46 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-usage() {
-    cat <<'EOF'
-Usage: scripts/publish.sh TAG KEY.pem SERIAL [RELEASE_DIR]
-
-Uploads every .spk archive in RELEASE_DIR to a new GitHub release and writes
-a signed repository index. RELEASE_DIR defaults to out/release.
-
-Environment:
-  GH_REPO    GitHub repository, defaults to SilenLinux/packages
-  SPK        SPK executable, defaults to spk
-  INDEX_OUT  Signed index path, defaults to index.signed
-EOF
-}
-
 if (( $# < 3 || $# > 4 )); then
-    usage >&2
+    echo "Usage: scripts/publish.sh TAG KEY.pem SERIAL [RELEASE_DIR]" >&2
     exit 2
 fi
-
 tag=$1
 key=$2
 serial=$3
 release_dir=${4:-out/release}
 repo=${GH_REPO:-SilenLinux/packages}
 spk=${SPK:-spk}
-index=${INDEX_OUT:-index.signed}
 
-[[ $tag =~ ^packages-[0-9]{4}\.[0-9]{2}\.[0-9]{2}$ ]] || {
-    echo "invalid tag: $tag" >&2
-    exit 1
-}
-[[ $serial =~ ^[0-9]+$ ]] || {
-    echo "invalid serial: $serial" >&2
-    exit 1
-}
-[[ -f $key ]] || {
-    echo "missing signing key: $key" >&2
-    exit 1
-}
-[[ -d $release_dir ]] || {
-    echo "missing release directory: $release_dir" >&2
-    exit 1
-}
-[[ ! -e $index ]] || {
-    echo "refusing to overwrite $index" >&2
-    exit 1
-}
-command -v "$spk" >/dev/null || {
-    echo "missing SPK executable: $spk" >&2
-    exit 1
-}
-command -v gh >/dev/null || {
-    echo "missing GitHub CLI: gh" >&2
-    exit 1
-}
+[[ $tag =~ ^packages-[0-9]{4}\.[0-9]{2}\.[0-9]{2}$ && $serial =~ ^[1-9][0-9]{0,17}$ ]] ||
+    { echo "Invalid package tag or serial" >&2; exit 1; }
+[[ -f $key && ! -L $key && -O $key && $(stat -c %a "$key") == 600 ]] ||
+    { echo "Use your own mode 600 signing key" >&2; exit 1; }
 
-mapfile -t archives < <(find "$release_dir" -maxdepth 1 -type f -name '*.spk' -print | sort)
-(( ${#archives[@]} > 0 )) || {
-    echo "no .spk archives in $release_dir" >&2
-    exit 1
-}
-
+shopt -s nullglob
+archives=("$release_dir"/*.spk)
+(( ${#archives[@]} )) || { echo "No SPK archives found" >&2; exit 1; }
 for archive in "${archives[@]}"; do
-    "$spk" verify "$archive" >/dev/null
+    "$spk" verify "$archive"
 done
 
-if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
-    echo "release already exists: $tag" >&2
-    exit 1
+latest() {
+    gh api "repos/$repo/releases/latest" --jq .tag_name
+}
+previous="$(latest)"
+[[ $previous =~ ^index-([1-9][0-9]{0,17})$ ]] && (( serial > BASH_REMATCH[1] )) ||
+    { echo "Expected a higher serial than the latest signed release" >&2; exit 1; }
+mkdir -p out
+work="$(mktemp -d out/publish-XXXXXXXX)"
+gh release download "$previous" -R "$repo" -p index.signed -O "$work/previous"
+if ! gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
+    gh release create "$tag" -R "$repo" --latest=false --title "Silen packages $tag" \
+        --notes "Binary packages for Silen Linux" "${archives[@]}"
 fi
-
-gh release create "$tag" --repo "$repo" --title "$tag" \
-    --notes "Silen package release $tag" "${archives[@]}"
-
-base="https://github.com/$repo/releases/download/$tag/"
-tmp=$(mktemp)
-trap 'rm -f "$tmp"' EXIT
-"$spk" index "$serial" "$base" "$key" "${archives[@]}" > "$tmp"
-chmod 644 "$tmp"
-mv "$tmp" "$index"
-trap - EXIT
-
-printf 'Published %d archives in %s\n' "${#archives[@]}" "$tag"
-printf 'Signed index: %s\n' "$index"
-printf 'Publish the index at the stable repository HTTPS URL; do not upload an unsigned index.\n'
+"$spk" index "$serial" "https://github.com/$repo/releases/download/$tag/" "$key" \
+    --previous "$work/previous" "${archives[@]}" > "$work/index.signed"
+[[ $(latest) == "$previous" ]] || { echo "The repository changed. Retry with a fresh serial." >&2; exit 1; }
+gh release create "index-$serial" -R "$repo" --latest --title "Silen rolling repository $serial" \
+    --notes "Signed SPK index for the rolling x86_64 repository." "$work/index.signed"
+curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 \
+    "https://github.com/$repo/releases/latest/download/index.signed" | cmp "$work/index.signed" -

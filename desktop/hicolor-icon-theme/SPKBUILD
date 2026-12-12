@@ -1,0 +1,22 @@
+name=hicolor-icon-theme
+version=0.18
+release=1
+arch=x86_64
+description="Fallback theme for application icons"
+license=GPL-2.0-only
+upstream_url="https://icon-theme.freedesktop.org/"
+
+source=("https://icon-theme.freedesktop.org/releases/$name-$version.tar.xz")
+sha256sums=(db0e50a80aa3bf64bb45cbca5cf9f75efd9348cf2ac690b907435238c3cf81d7)
+depends=(glibc)
+makedepends=()
+
+build() {
+    test -s "$srcdir/$name-$version/index.theme"
+}
+
+package() {
+    cd "$srcdir/$name-$version"
+    install -Dm644 index.theme "$pkgdir/usr/share/icons/hicolor/index.theme"
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

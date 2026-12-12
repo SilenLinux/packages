@@ -1,12 +1,12 @@
 name=htop
 version=3.5.3
-release=1
+release=2
 arch=x86_64
 description="Interactive process viewer"
 license=GPL-2.0-or-later
 upstream_url="https://htop.dev/"
 
-depends=(glibc)
+depends=(glibc ncurses)
 makedepends=(gcc make ncurses)
 source=("https://github.com/htop-dev/htop/releases/download/$version/htop-$version.tar.xz")
 sha256sums=(a8b164386494cb85bb255a415a3f5f80afe7a0c4491da5d113b3a0f951087e65)

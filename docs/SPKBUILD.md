@@ -99,26 +99,38 @@ recipes haven't been built in CI, and the files say they're examples.
 
 ## Publishing
 
-Silen has one official rolling repository. There are no public testing or
-stable channels.
+Use one rolling index. Clients read
+[the latest signed index](https://github.com/SilenLinux/packages/releases/latest/download/index.signed).
+Only an index release should be marked latest.
 
-1. Put the recipe in the right category.
-2. Build it with `spk build` using the pinned independent Silen image.
-   The image must already contain the recipe's build and runtime dependencies.
-3. Check the file list, metadata and checksums.
-4. Publish the binary package in GitHub Releases.
-5. Regenerate the rolling repository index.
-
-Put verified archives in `out/release`, then run:
+Build and test each new archive in a disposable Silen root. Check the
+manifest, runtime dependencies and checksums. Increase the release number
+when changing a package without changing its upstream version. Put only
+new archives in `out/release` and choose a new date tag and a serial higher
+than the latest `index-N` release.
 
 ```bash
-scripts/publish.sh packages-YYYY.MM.DD KEY.pem SERIAL out/release
+scripts/publish.sh packages-YYYY.MM.DD ~/.local/share/spk-signing/repository.pem SERIAL out/release
 ```
 
-The script verifies every archive, creates the GitHub release and writes a
-signed index. `INDEX_OUT` sets the output path. The index is not uploaded.
-Publish it at the stable repository HTTPS URL.
+Run one publisher at a time. It verifies the archives, downloads the
+previous signed index and uploads binaries to a dated GitHub release.
+SPK verifies the prior signature, retains unchanged records and checks
+the HTTPS downloads before signing. The script publishes `index-N` and
+compares its bytes with the public endpoint. If publication stops, check
+the latest release before retrying. Never overwrite an asset or reuse
+a serial. Keep older releases available. Never source the index.
 
-The production signing key stays outside Git. The index format is in the SPK
-repo (`SPEC.md`). It is plain text and must never be sourced or evaluated.
-Don't upload placeholders, unsigned indexes or fake signatures.
+Keep the Ed25519 PEM file outside Git and all builds in an owner-only
+directory (0700), with mode 0600. Store a separate encrypted offline
+backup with restricted access. Test recovery in a private directory by
+comparing the restored public key with Silen's `config/repository.toml`.
+
+```bash
+openssl pkey -in repository.pem -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n'
+```
+
+On loss, restore the backup and verify the last published index before
+signing again. On compromise, stop publishing and distribute a replacement
+public key through an independently authenticated system update. A new
+signature alone cannot establish trust in a replacement key.

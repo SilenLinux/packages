@@ -1,0 +1,27 @@
+name=cosmic-edit
+version=1.12.0
+release=1
+arch=x86_64
+description="COSMIC desktop component cosmic-edit"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-edit"
+
+_revision=a741508e8465b2aea6a5496b93b329f148487aed
+source=("https://codeload.github.com/pop-os/$name/tar.gz/${_revision}")
+sha256sums=(2e9530a760b1cca0790423772e4d2d6d6e0704077f1b30d7486f11539afa6adf)
+depends=(glibc libgcc libxkbcommon)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu --no-default-features --features dbus-config,gvfs,wayland
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

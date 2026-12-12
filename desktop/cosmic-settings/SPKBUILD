@@ -1,0 +1,27 @@
+name=cosmic-settings
+version=1.12.0
+release=1
+arch=x86_64
+description="COSMIC desktop component cosmic-settings"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-settings"
+
+_revision=33991c179a75e736b43488c6fc67af7604b5a3fa
+source=("https://codeload.github.com/pop-os/$name/tar.gz/${_revision}")
+sha256sums=(16d0eb970af464073bba582188b39d824f3088cb8f41ac415dd2c22de5de2b0c)
+depends=(glibc libgcc libxkbcommon cosmic-settings-daemon dav1d)
+makedepends=(gcc just pkg-config rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --jobs "${JOBS:-1}" --target x86_64-unknown-linux-gnu
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    CARGO_TARGET_DIR="$builddir/target/x86_64-unknown-linux-gnu" just rootdir="$pkgdir" prefix=/usr install
+    install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$name/LICENSE.md"
+}

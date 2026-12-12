@@ -1,0 +1,25 @@
+name=dav1d
+version=1.5.1
+release=1
+arch=x86_64
+description="AV1 decoder"
+license=BSD-2-Clause
+upstream_url="https://www.videolan.org/projects/dav1d.html"
+
+source=("https://download.videolan.org/pub/videolan/dav1d/$version/dav1d-$version.tar.xz")
+sha256sums=(401813f1f89fa8fd4295805aa5284d9aed9bc7fc1fdbe554af4292f64cbabe21)
+depends=(glibc)
+makedepends=(gcc meson ninja)
+
+build() {
+    meson setup "$builddir/dav1d" "$srcdir/$name-$version" --prefix=/usr --libdir=lib --buildtype=release \
+        -Denable_tools=false -Denable_tests=false -Denable_asm=false
+    meson compile -C "$builddir/dav1d" -j "${JOBS:-1}"
+}
+
+package() {
+    DESTDIR="$builddir/stage" meson install -C "$builddir/dav1d"
+    install -d "$pkgdir/usr/lib"
+    cp -a "$builddir/stage"/usr/lib/libdav1d.so.7* "$pkgdir/usr/lib/"
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

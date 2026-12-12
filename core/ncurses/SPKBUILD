@@ -2,7 +2,7 @@ name=ncurses
 version=6.6
 release=1
 arch=x86_64
-description="Libraries and utilities for text terminals"
+description="Wide character terminal libraries and descriptions"
 license=MIT
 upstream_url="https://invisible-island.net/ncurses/"
 
@@ -13,7 +13,7 @@ sha256sums=(355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11)
 
 build() {
     cd "$srcdir/ncurses-$version"
-    ./configure --prefix=/usr --with-shared --without-debug --without-ada \
+    ./configure --prefix=/usr --with-shared --without-normal --without-progs --without-debug --without-ada \
         --without-cxx --without-cxx-binding --enable-widec --enable-pc-files \
         --with-pkg-config-libdir=/usr/lib/pkgconfig
     make -j"${JOBS:-$(nproc)}"
@@ -21,6 +21,9 @@ build() {
 
 package() {
     cd "$srcdir/ncurses-$version"
-    make DESTDIR="$pkgdir" install
+    make DESTDIR="$builddir/runtime" install
+    install -d "$pkgdir/usr/lib" "$pkgdir/usr/share"
+    cp -a "$builddir/runtime"/usr/lib/{lib{form,menu,panel,ncurses}w.so*,terminfo} "$pkgdir/usr/lib/"
+    cp -a "$builddir/runtime/usr/share/terminfo" "$pkgdir/usr/share/"
     install -Dm644 COPYING "$pkgdir/usr/share/licenses/ncurses/COPYING"
 }

@@ -1,0 +1,25 @@
+name=tzdata
+version=2026b
+release=1
+arch=x86_64
+description="Time zone data"
+license=LicenseRef-Public-Domain
+upstream_url="https://www.iana.org/time-zones"
+
+source=("https://data.iana.org/time-zones/releases/tzdata$version.tar.gz")
+sha256sums=(114543d9f19a6bfeb5bca43686aea173d38755a3db1f2eec112647ae92c6f544)
+depends=(glibc)
+makedepends=(glibc)
+
+build() {
+    cd "$srcdir"
+    zic -d "$builddir/zoneinfo" africa antarctica asia australasia europe northamerica southamerica etcetera factory backward
+}
+
+package() {
+    cd "$srcdir"
+    install -d "$pkgdir/usr/share"
+    cp -a "$builddir/zoneinfo" "$pkgdir/usr/share/"
+    install -m644 iso3166.tab zone.tab zone1970.tab "$pkgdir/usr/share/zoneinfo/"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

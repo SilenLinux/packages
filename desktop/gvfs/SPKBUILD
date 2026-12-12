@@ -1,0 +1,28 @@
+name=gvfs
+version=1.58.5
+release=1
+arch=x86_64
+description="GIO virtual filesystems and trash support"
+license=LGPL-2.0-or-later
+upstream_url="https://gitlab.gnome.org/GNOME/gvfs"
+
+source=("https://download.gnome.org/sources/$name/1.58/$name-$version.tar.xz")
+sha256sums=(be175df39c3ed48de7dce88c7ed72af7524dedc7119b1ff6bb2ac1566b912ce4)
+depends=(glibc gsettings-desktop-schemas)
+makedepends=(gcc meson ninja glib gettext pkg-config dbus systemd)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name-$version" --prefix=/usr --libdir=lib --buildtype=release \
+        -Dsystemduserunitdir=/usr/lib/systemd/user -Dtmpfilesdir=/usr/lib/tmpfiles.d \
+        -D{admin,afc,afp,archive,cdda,dnssd,goa,google,gphoto2,http,mtp,nfs,onedrive,sftp,smb,udisks2,wsdd}=false \
+        -D{bluray,fuse,gcr,gcrypt,gudev,keyring,libusb,unit_tests}=false
+    meson compile -C "$builddir/build" -j "${JOBS:-1}"
+}
+
+package() {
+    DESTDIR="$builddir/stage" meson install -C "$builddir/build"
+    install -d "$pkgdir/usr/share"
+    cp -a "$builddir/stage"/usr/{lib,libexec} "$pkgdir/usr/"
+    cp -a "$builddir/stage"/usr/share/{dbus-1,gvfs,glib-2.0} "$pkgdir/usr/share/"
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}
