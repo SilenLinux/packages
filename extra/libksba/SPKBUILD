@@ -1,0 +1,25 @@
+name=libksba
+version=1.9.2
+release=1
+arch=x86_64
+description="X.509 certificate library"
+license="LGPL-3.0-or-later OR GPL-2.0-or-later"
+upstream_url="https://gnupg.org/"
+
+depends=(glibc libgpg-error)
+makedepends=(gcc make pkgconf)
+
+source=("https://gnupg.org/ftp/gcrypt/$name/$name-$version.tar.bz2")
+sha256sums=(c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122)
+
+build() {
+    cd "$srcdir/$name-$version"
+    ./configure --prefix=/usr --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/$name-$version"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir/usr/share/info/dir"
+}

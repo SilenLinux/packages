@@ -1,0 +1,21 @@
+name=fuse3
+version=3.18.3
+release=1
+arch=x86_64
+description="Filesystem in userspace library (development build)"
+license="LGPL-2.1-or-later AND GPL-2.0-or-later"
+upstream_url="https://github.com/libfuse/libfuse"
+depends=(glibc)
+makedepends=(gcc meson ninja pkgconf python)
+source=("https://github.com/libfuse/libfuse/releases/download/fuse-3.18.3/fuse-3.18.3.tar.gz")
+sha256sums=(bcd19582c5e30f7fe45dd86a5540e998590aa01903afc7ebcbeea6c8ac5421ee)
+
+build() {
+    meson setup "$builddir/$name" "$srcdir/fuse-$version" \
+        --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var \
+        --buildtype=release --wrap-mode=nodownload -Duseroot=false -Dexamples=false -Dtests=false -Denable-io-uring=false -Dinitscriptdir= -Dudevrulesdir=/usr/lib/udev/rules.d
+    meson compile -C "$builddir/$name" -j "${JOBS:-2}"
+}
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+}

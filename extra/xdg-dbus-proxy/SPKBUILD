@@ -1,0 +1,31 @@
+name=xdg-dbus-proxy
+version=0.1.9
+release=1
+arch=x86_64
+description="Filtering proxy for D-Bus connections"
+license="LGPL-2.1-or-later"
+upstream_url="https://github.com/flatpak/xdg-dbus-proxy"
+
+depends=(glibc glib)
+makedepends=(gcc meson ninja pkgconf)
+
+source=("https://github.com/flatpak/xdg-dbus-proxy/releases/download/$version/xdg-dbus-proxy-$version.tar.xz")
+sha256sums=(5450dda586ec3bb3ca709d311e845487883faa3b09cf562608d7e84f4311dced)
+
+build() {
+    meson setup "$builddir/xdg-dbus-proxy" \
+        "$srcdir/xdg-dbus-proxy-$version" \
+        --prefix=/usr \
+        --libdir=lib \
+        --buildtype=release \
+        --wrap-mode=nodownload \
+        -Dman=disabled \
+        -Dtests=false
+
+    meson compile -C "$builddir/xdg-dbus-proxy" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install \
+        -C "$builddir/xdg-dbus-proxy" --no-rebuild
+}

@@ -1,0 +1,23 @@
+name=ostree
+version=2026.7
+release=1
+arch=x86_64
+description="Content-addressed filesystem repository with GPG verification"
+license="LGPL-2.0-or-later"
+upstream_url="https://github.com/ostreedev/ostree"
+depends=(glibc glib xz zlib curl gpgme libgpg-error libarchive util-linux)
+makedepends=(gcc make pkgconf e2fsprogs)
+source=("https://github.com/ostreedev/ostree/releases/download/v2026.7/libostree-2026.7.tar.xz")
+sha256sums=(43e0295e869927edfd41e7cb9cdf5ca8f8515a6f1460af4b381f1f701168494c)
+
+build() {
+    cd "$srcdir/libostree-$version"
+    ./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-static --with-curl --without-soup --without-soup3 --with-gpgme --with-libarchive --without-composefs --without-selinux --without-avahi --without-libsystemd --disable-rofiles-fuse --disable-man --disable-gtk-doc --enable-introspection=no --without-dracut --without-mkinitcpio
+    make -j"${JOBS:-2}"
+}
+package() {
+    cd "$srcdir/libostree-$version"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir/usr/share/info/dir"
+    rm -f "$pkgdir/etc/grub.d/15_ostree"
+}

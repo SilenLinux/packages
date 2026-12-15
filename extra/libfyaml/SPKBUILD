@@ -1,0 +1,22 @@
+name=libfyaml
+version=0.9.6
+release=1
+arch=x86_64
+description="YAML parser and emitter"
+license="MIT"
+upstream_url="https://github.com/pantoniou/libfyaml"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://github.com/pantoniou/libfyaml/releases/download/v0.9.6/libfyaml-0.9.6.tar.gz")
+sha256sums=(a59cc3331e2eb903ec36933ad52a45888041cac31e44f553a00511131242c483)
+
+build() {
+    cd "$srcdir/$name-$version"
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-2}"
+}
+package() {
+    cd "$srcdir/$name-$version"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir/usr/share/info/dir"
+}

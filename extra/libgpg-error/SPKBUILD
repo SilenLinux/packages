@@ -1,0 +1,25 @@
+name=libgpg-error
+version=1.62
+release=1
+arch=x86_64
+description="Common error library for GnuPG"
+license="LGPL-2.1-or-later"
+upstream_url="https://gnupg.org/"
+
+depends=(glibc)
+makedepends=(gcc make)
+
+source=("https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-$version.tar.bz2")
+sha256sums=(d83366a8b18ed79fcd8225bf5711bf7091edde40728b6a490b8ad0a7c012efd7)
+
+build() {
+    cd "$srcdir/libgpg-error-$version"
+    ./configure --prefix=/usr --disable-static --disable-nls
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/libgpg-error-$version"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir/usr/share/info/dir"
+}

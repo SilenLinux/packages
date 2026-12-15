@@ -1,0 +1,44 @@
+name=appstream
+version=1.2.3
+release=1
+arch=x86_64
+description="AppStream software metadata tools"
+license="LGPL-2.1-or-later AND GPL-2.0-or-later"
+upstream_url="https://www.freedesktop.org/wiki/Distributions/AppStream/"
+depends=(glibc glib curl libxml2 libfyaml libxmlb zstd systemd wayland)
+makedepends=(gcc meson ninja pkgconf gettext gperf python)
+source=("https://www.freedesktop.org/software/appstream/releases/AppStream-1.2.3.tar.xz")
+sha256sums=(8daa01a4d66c73f036aa92af9bf76abfe8408eaa76fcda6ca54fa8ef5b93ed17)
+
+build() {
+    python3 - "$srcdir/AppStream-$version/data/meson.build" <<'PATCH'
+import sys
+import re
+from pathlib import Path
+
+p = Path(sys.argv[1])
+s = p.read_text()
+
+s, count = re.subn(
+    r'^metainfo_i18n = i18n\.itstool_join\(.*?^\)',
+    """metainfo_i18n = custom_target('metainfo-untranslated',
+    input: metainfo_with_relinfo,
+    output: 'org.freedesktop.appstream.cli.metainfo.xml',
+    command: [find_program('cp'), '@INPUT@', '@OUTPUT@'],
+    install: true,
+    install_dir: metainfo_dir)""",
+    s,
+    flags=re.M | re.S
+)
+
+assert count == 1
+p.write_text(s)
+PATCH
+    meson setup "$builddir/$name" "$srcdir/AppStream-$version" \
+        --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var \
+        --buildtype=release --wrap-mode=nodownload -Dstemming=false -Dgir=false -Dcompose=false -Dqt=false -Ddocs=false -Dapidocs=false -Dinstall-docs=false -Dman=false -Ddisplay-detection=wayland -Dbash-completion=false
+    meson compile -C "$builddir/$name" -j "${JOBS:-2}"
+}
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+}

@@ -1,0 +1,22 @@
+name=gpgme
+version=2.3.1
+release=1
+arch=x86_64
+description="GnuPG programming interface"
+license="LGPL-2.1-or-later"
+upstream_url="https://gnupg.org/"
+depends=(glibc libgpg-error libassuan gnupg)
+makedepends=(gcc make pkgconf)
+source=("https://gnupg.org/ftp/gcrypt/gpgme/gpgme-2.3.1.tar.bz2")
+sha256sums=(2bf94e0e677e5a8fc31f79dd323f91c5416b36fb851058bc1e8bce39f2642434)
+
+build() {
+    cd "$srcdir/$name-$version"
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-2}"
+}
+package() {
+    cd "$srcdir/$name-$version"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir/usr/share/info/dir"
+}

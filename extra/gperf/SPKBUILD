@@ -1,0 +1,25 @@
+name=gperf
+version=3.3
+release=1
+arch=x86_64
+description="GNU perfect hash function generator"
+license="GPL-3.0-or-later"
+upstream_url="https://www.gnu.org/software/gperf/"
+
+depends=(glibc libgcc libstdc++)
+makedepends=(gcc make)
+
+source=("https://ftp.gnu.org/gnu/gperf/gperf-$version.tar.gz")
+sha256sums=(fd87e0aba7e43ae054837afd6cd4db03a3f2693deb3619085e6ed9d8d9604ad8)
+
+build() {
+    cd "$srcdir/gperf-$version"
+    ./configure --prefix=/usr
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/gperf-$version"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir/usr/share/info/dir"
+}

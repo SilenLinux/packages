@@ -1,0 +1,21 @@
+name=libxmlb
+version=0.3.30
+release=1
+arch=x86_64
+description="Binary XML library"
+license="LGPL-2.1-or-later"
+upstream_url="https://github.com/hughsie/libxmlb"
+depends=(glibc glib xz zstd)
+makedepends=(gcc meson ninja pkgconf python)
+source=("https://github.com/hughsie/libxmlb/releases/download/0.3.30/libxmlb-0.3.30.tar.xz")
+sha256sums=(2cb894b873aac5fc9e9b6228d4e795f7236d16e429ed2de8f95179a131be3a68)
+
+build() {
+    meson setup "$builddir/$name" "$srcdir/$name-$version" \
+        --prefix=/usr --libdir=lib --sysconfdir=/etc --localstatedir=/var \
+        --buildtype=release --wrap-mode=nodownload -Dgtkdoc=false -Dintrospection=false -Dtests=false -Dstemmer=false -Dlzma=enabled -Dzstd=enabled
+    meson compile -C "$builddir/$name" -j "${JOBS:-2}"
+}
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+}
