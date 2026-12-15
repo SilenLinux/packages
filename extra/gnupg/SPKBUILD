@@ -1,6 +1,6 @@
 name=gnupg
 version=2.4.9
-release=1
+release=2
 arch=x86_64
 description="OpenPGP signature and encryption tools (minimal development build)"
 license="GPL-3.0-or-later"
@@ -12,7 +12,7 @@ sha256sums=(dd17ab2e9a04fd79d39d853f599cbc852062ddb9ab52a4ddeb4176fd8b302964)
 
 build() {
     cd "$srcdir/$name-$version"
-    ./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-dirmngr --disable-scdaemon --disable-tofu --disable-keyboxd --without-readline --disable-doc
+    ./configure --prefix=/usr --sbindir=/usr/bin --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var --disable-dirmngr --disable-scdaemon --disable-tofu --disable-keyboxd --without-readline --disable-doc
     make -j"${JOBS:-2}"
 }
 package() {
