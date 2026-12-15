@@ -1,0 +1,21 @@
+name=gum
+version=2.0.2
+release=1
+arch=x86_64
+description='Interactive prompts and formatting for shell scripts'
+license=MIT
+upstream_url=https://github.com/charmbracelet/gum
+depends=()
+makedepends=()
+source=("https://github.com/charmbracelet/gum/releases/download/v2.0.2/gum_2.0.2_Linux_x86_64.tar.gz")
+sha256sums=(d842e06d93dbed90af48cb8dd10698db6f22e331fc40346bb37bbc753109edc2)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/gum_2.0.2_Linux_x86_64/gum" "$pkgdir/usr/bin/gum"
+    install -Dm644 "$srcdir/gum_2.0.2_Linux_x86_64/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/gum_2.0.2_Linux_x86_64/manpages/gum.1.gz" "$pkgdir/usr/share/man/man1/gum.1.gz"
+}

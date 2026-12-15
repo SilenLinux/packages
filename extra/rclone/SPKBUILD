@@ -1,0 +1,22 @@
+name=rclone
+version=1.76.1
+release=1
+arch=x86_64
+description='Copy and synchronize files on local and remote storage'
+license=MIT
+upstream_url=https://github.com/rclone/rclone
+depends=(ca-certificates)
+makedepends=(libarchive)
+source=("https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-amd64.zip")
+sha256sums=(76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/rclone-v1.76.1-linux-amd64/rclone" "$pkgdir/usr/bin/rclone"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/rclone-v1.76.1-linux-amd64/rclone.1" "$pkgdir/usr/share/man/man1/rclone.1"
+}

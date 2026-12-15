@@ -1,0 +1,22 @@
+name=gh
+version=2.107.0
+release=1
+arch=x86_64
+description='GitHub command-line client'
+license=MIT
+upstream_url=https://github.com/cli/cli
+depends=(ca-certificates git)
+makedepends=()
+source=("https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz")
+sha256sums=(3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/gh_2.107.0_linux_amd64/bin/gh" "$pkgdir/usr/bin/gh"
+    install -Dm644 "$srcdir/gh_2.107.0_linux_amd64/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -d "$pkgdir/usr/share/man/man1"
+    install -m644 "$srcdir/gh_2.107.0_linux_amd64/share/man/man1/"*.1 "$pkgdir/usr/share/man/man1/"
+}

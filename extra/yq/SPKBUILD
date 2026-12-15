@@ -1,0 +1,22 @@
+name=yq
+version=4.55.1
+release=1
+arch=x86_64
+description='Query and transform YAML and other structured data'
+license=MIT
+upstream_url=https://github.com/mikefarah/yq
+depends=()
+makedepends=()
+source=("https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_linux_amd64.tar.gz")
+sha256sums=(9712220c831772cd6f82598900dafb30542ba525d0345d8b0b7eda5fe7bd12ee)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/yq_linux_amd64" "$pkgdir/usr/bin/yq"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/yq.1" "$pkgdir/usr/share/man/man1/yq.1"
+}

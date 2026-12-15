@@ -1,0 +1,20 @@
+name=k9s
+version=0.60.0
+release=1
+arch=x86_64
+description='Terminal dashboard for Kubernetes'
+license=Apache-2.0
+upstream_url=https://github.com/derailed/k9s
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_Linux_amd64.tar.gz")
+sha256sums=(5a85507b091a02d5891c90c2265d94f3ceb87b37bd9104f463fb919e7d71c53d)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/k9s" "$pkgdir/usr/bin/k9s"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

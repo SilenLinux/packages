@@ -1,0 +1,21 @@
+name=sd
+version=1.1.0
+release=1
+arch=x86_64
+description='Apply regular expression replacements to text'
+license=MIT
+upstream_url=https://github.com/chmln/sd
+depends=()
+makedepends=()
+source=("https://github.com/chmln/sd/releases/download/v1.1.0/sd-v1.1.0-x86_64-unknown-linux-musl.tar.gz")
+sha256sums=(02f00f4777d43e8e95b7b8d49e1a0d6e502fed4b8e79c1c8b8063857a30caa2e)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/sd-v1.1.0-x86_64-unknown-linux-musl/sd" "$pkgdir/usr/bin/sd"
+    install -Dm644 "$srcdir/sd-v1.1.0-x86_64-unknown-linux-musl/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/sd-v1.1.0-x86_64-unknown-linux-musl/sd.1" "$pkgdir/usr/share/man/man1/sd.1"
+}

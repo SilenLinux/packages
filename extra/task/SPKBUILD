@@ -1,0 +1,20 @@
+name=task
+version=3.55.0
+release=1
+arch=x86_64
+description='Run project tasks defined in a Taskfile'
+license=MIT
+upstream_url=https://github.com/go-task/task
+depends=()
+makedepends=()
+source=("https://github.com/go-task/task/releases/download/v3.55.0/task_linux_amd64.tar.gz")
+sha256sums=(82ed42072d958476ee5da1619366bcc6bff06cc567eb1403e83be3b03a21dd03)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/task" "$pkgdir/usr/bin/task"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

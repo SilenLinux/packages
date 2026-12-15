@@ -1,0 +1,20 @@
+name=miller
+version=6.24.0
+release=1
+arch=x86_64
+description='Query and transform tabular and structured data'
+license=BSD-2-Clause
+upstream_url=https://github.com/johnkerl/miller
+depends=()
+makedepends=()
+source=("https://github.com/johnkerl/miller/releases/download/v6.24.0/miller-6.24.0-linux-amd64.tar.gz")
+sha256sums=(2077af0043ad9e65e9037a86d137779c6b48ee4e199810c7d58ddcf2068cb0d9)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/miller-6.24.0-linux-amd64/mlr" "$pkgdir/usr/bin/mlr"
+    install -Dm644 "$srcdir/miller-6.24.0-linux-amd64/LICENSE.txt" "$pkgdir/usr/share/licenses/$name/LICENSE.txt"
+}

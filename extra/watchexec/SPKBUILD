@@ -1,0 +1,21 @@
+name=watchexec
+version=2.9.1
+release=1
+arch=x86_64
+description='Run commands in response to filesystem changes'
+license=Apache-2.0
+upstream_url=https://github.com/watchexec/watchexec
+depends=(bash)
+makedepends=()
+source=("https://github.com/watchexec/watchexec/releases/download/v2.9.1/watchexec-2.9.1-x86_64-unknown-linux-musl.tar.xz")
+sha256sums=(6f453d071770f175eae3114a43003b7d339831a72c14cfc35c05a149f07655c3)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/watchexec-2.9.1-x86_64-unknown-linux-musl/watchexec" "$pkgdir/usr/bin/watchexec"
+    install -Dm644 "$srcdir/watchexec-2.9.1-x86_64-unknown-linux-musl/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/watchexec-2.9.1-x86_64-unknown-linux-musl/watchexec.1" "$pkgdir/usr/share/man/man1/watchexec.1"
+}

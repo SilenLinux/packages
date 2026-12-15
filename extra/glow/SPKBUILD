@@ -1,0 +1,21 @@
+name=glow
+version=3.1.0
+release=1
+arch=x86_64
+description='Render Markdown in a terminal'
+license=MIT
+upstream_url=https://github.com/charmbracelet/glow
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/charmbracelet/glow/releases/download/v3.1.0/glow_3.1.0_Linux_x86_64.tar.gz")
+sha256sums=(cd7d25a9dda31e658b543b22628838f84fb4752d531ddbef882c3ef8133096d7)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/glow_3.1.0_Linux_x86_64/glow" "$pkgdir/usr/bin/glow"
+    install -Dm644 "$srcdir/glow_3.1.0_Linux_x86_64/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/glow_3.1.0_Linux_x86_64/manpages/glow.1.gz" "$pkgdir/usr/share/man/man1/glow.1.gz"
+}

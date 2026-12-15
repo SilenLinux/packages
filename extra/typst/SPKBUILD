@@ -1,0 +1,20 @@
+name=typst
+version=0.15.1
+release=1
+arch=x86_64
+description='Compile Typst documents to PDF and other formats'
+license=Apache-2.0
+upstream_url=https://github.com/typst/typst
+depends=(ca-certificates fontconfig)
+makedepends=()
+source=("https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz")
+sha256sums=(a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/typst-x86_64-unknown-linux-musl/typst" "$pkgdir/usr/bin/typst"
+    install -Dm644 "$srcdir/typst-x86_64-unknown-linux-musl/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

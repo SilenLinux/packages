@@ -1,0 +1,21 @@
+name=difftastic
+version=0.72.0
+release=1
+arch=x86_64
+description='Syntax-aware diff viewer'
+license=MIT
+upstream_url=https://github.com/Wilfred/difftastic
+depends=()
+makedepends=()
+source=("https://github.com/Wilfred/difftastic/releases/download/0.72.0/difft-0.72.0-x86_64-unknown-linux-musl.tar.gz")
+sha256sums=(27b9c1fe038a95682eed241265a3cacb781227730f106104b617e10067d38ff4)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/difft" "$pkgdir/usr/bin/difft"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

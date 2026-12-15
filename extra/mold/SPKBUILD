@@ -1,0 +1,27 @@
+name=mold
+version=3.0.0
+release=1
+arch=x86_64
+description="Fast linker for ELF executables and shared libraries"
+license=MIT
+upstream_url=https://github.com/rui314/mold
+depends=(glibc libgcc)
+makedepends=()
+source=("https://github.com/rui314/mold/releases/download/v$version/mold-$version-x86_64-linux.tar.gz")
+sha256sums=(6c90d4a474c7c0409dfb575be03a5345878ac14fdba18de8b40fa58c60121189)
+
+build() {
+    :
+}
+
+package() {
+    cd "$srcdir/mold-$version-x86_64-linux"
+    install -Dm755 bin/mold "$pkgdir/usr/bin/mold"
+    ln -s mold "$pkgdir/usr/bin/ld.mold"
+    install -Dm755 lib/mold/mold-wrapper.so "$pkgdir/usr/lib/mold/mold-wrapper.so"
+    install -d "$pkgdir/usr/libexec/mold"
+    ln -s ../../bin/mold "$pkgdir/usr/libexec/mold/ld"
+    install -Dm644 share/doc/mold/LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 share/man/man1/mold.1 "$pkgdir/usr/share/man/man1/mold.1"
+    ln -s mold.1 "$pkgdir/usr/share/man/man1/ld.mold.1"
+}

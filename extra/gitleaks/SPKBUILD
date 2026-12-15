@@ -1,0 +1,20 @@
+name=gitleaks
+version=8.30.1
+release=1
+arch=x86_64
+description='Scan source and Git history for inadvertently committed secrets'
+license=MIT
+upstream_url=https://github.com/gitleaks/gitleaks
+depends=(git)
+makedepends=()
+source=("https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz")
+sha256sums=(551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/gitleaks" "$pkgdir/usr/bin/gitleaks"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

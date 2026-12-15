@@ -1,0 +1,24 @@
+name=ouch
+version=0.8.3
+release=1
+arch=x86_64
+description='Compress and extract common archive formats'
+license=MIT
+upstream_url=https://github.com/ouch-org/ouch
+depends=()
+makedepends=()
+source=("https://github.com/ouch-org/ouch/releases/download/0.8.3/ouch-x86_64-unknown-linux-musl.tar.gz")
+sha256sums=(eaab9b997a823f584557ac5f85205105ae577a4c4fbd23926b686469cfa19881)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/ouch-x86_64-unknown-linux-musl/ouch" "$pkgdir/usr/bin/ouch"
+    install -Dm644 "$srcdir/ouch-x86_64-unknown-linux-musl/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/ouch-x86_64-unknown-linux-musl/man/ouch-compress.1" "$pkgdir/usr/share/man/man1/ouch-compress.1"
+    install -Dm644 "$srcdir/ouch-x86_64-unknown-linux-musl/man/ouch-decompress.1" "$pkgdir/usr/share/man/man1/ouch-decompress.1"
+    install -Dm644 "$srcdir/ouch-x86_64-unknown-linux-musl/man/ouch-list.1" "$pkgdir/usr/share/man/man1/ouch-list.1"
+    install -Dm644 "$srcdir/ouch-x86_64-unknown-linux-musl/man/ouch.1" "$pkgdir/usr/share/man/man1/ouch.1"
+}

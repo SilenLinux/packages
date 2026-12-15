@@ -1,0 +1,21 @@
+name=xh
+version=0.26.3
+release=1
+arch=x86_64
+description='Command-line HTTP client'
+license=MIT
+upstream_url=https://github.com/ducaale/xh
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/ducaale/xh/releases/download/v0.26.3/xh-v0.26.3-x86_64-unknown-linux-musl.tar.gz")
+sha256sums=(cbbf53bd76007d57d95e4bed8ba7fb3b7fcec22af4bdfc1ff119cd5de351e74f)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/xh-v0.26.3-x86_64-unknown-linux-musl/xh" "$pkgdir/usr/bin/xh"
+    install -Dm644 "$srcdir/xh-v0.26.3-x86_64-unknown-linux-musl/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/xh-v0.26.3-x86_64-unknown-linux-musl/doc/xh.1" "$pkgdir/usr/share/man/man1/xh.1"
+}

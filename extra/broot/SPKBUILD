@@ -1,0 +1,22 @@
+name=broot
+version=1.63.0
+release=1
+arch=x86_64
+description='Interactive tree view and file navigator'
+license=MIT
+upstream_url=https://github.com/Canop/broot
+depends=()
+makedepends=(libarchive)
+source=("https://github.com/Canop/broot/releases/download/v1.63.0/broot_1.63.0.zip")
+sha256sums=(f13dfbfbeb4069afda24ca336b8869b87266bc3ff439361d02da45d3c5be5d2e)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/x86_64-unknown-linux-musl/broot" "$pkgdir/usr/bin/broot"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/broot.1" "$pkgdir/usr/share/man/man1/broot.1"
+}

@@ -1,0 +1,20 @@
+name=minijinja-cli
+version=3.1.0
+release=1
+arch=x86_64
+description='Render Jinja templates at the command line'
+license=Apache-2.0
+upstream_url=https://github.com/mitsuhiko/minijinja
+depends=()
+makedepends=()
+source=("https://github.com/mitsuhiko/minijinja/releases/download/3.1.0/minijinja-cli-x86_64-unknown-linux-musl.tar.xz")
+sha256sums=(94b815a17dc3b7a4e11e348c62a916c85fc1728bc7a9b731edd905af2a818324)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/minijinja-cli-x86_64-unknown-linux-musl/minijinja-cli" "$pkgdir/usr/bin/minijinja-cli"
+    install -Dm644 "$srcdir/minijinja-cli-x86_64-unknown-linux-musl/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}
