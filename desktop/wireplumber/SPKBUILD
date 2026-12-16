@@ -1,6 +1,6 @@
 name=wireplumber
 version=0.5.21
-release=1
+release=2
 arch=x86_64
 description="Session and policy manager for PipeWire"
 license=MIT
@@ -26,4 +26,5 @@ package() {
     install -Dm644 "$srcdir/wireplumber-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
     install -d "$pkgdir/usr/lib/systemd/user/pipewire.service.wants"
     ln -s ../wireplumber.service "$pkgdir/usr/lib/systemd/user/pipewire.service.wants/wireplumber.service"
+    ln -s wireplumber.service "$pkgdir/usr/lib/systemd/user/pipewire-session-manager.service"
 }
