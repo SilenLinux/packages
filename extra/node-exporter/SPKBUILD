@@ -1,0 +1,21 @@
+name=node-exporter
+version=1.13.1
+release=1
+arch=x86_64
+description='Export host system metrics for Prometheus'
+license=Apache-2.0
+upstream_url=https://github.com/prometheus/node_exporter
+depends=()
+makedepends=()
+source=("https://github.com/prometheus/node_exporter/releases/download/v1.13.1/node_exporter-1.13.1.linux-amd64.tar.gz")
+sha256sums=(5c00c5234f1ee45900b25539a5a0ab82146a098c15c16a4ec3bc855b597a6477)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/node_exporter-1.13.1.linux-amd64/node_exporter" "$pkgdir/usr/bin/node_exporter"
+    install -Dm644 "$srcdir/node_exporter-1.13.1.linux-amd64/NOTICE" "$pkgdir/usr/share/licenses/$name/NOTICE"
+    install -Dm644 "$srcdir/node_exporter-1.13.1.linux-amd64/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

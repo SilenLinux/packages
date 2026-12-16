@@ -1,0 +1,25 @@
+name=tokei
+version=15.0.0
+release=1
+arch=x86_64
+description="Count lines of code, comments and blanks by language"
+license="MIT OR Apache-2.0"
+upstream_url=https://github.com/XAMPPRocky/tokei
+depends=(glibc libgcc)
+makedepends=(gcc rust)
+source=("https://static.crates.io/crates/tokei/tokei-$version.crate")
+sha256sums=(cee2d8d958bbbe166867f95c85eb95ce0c67cdf6377ef8cd3186ce843c3f752c)
+
+build() {
+    cd "$srcdir/tokei-$version"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_NET_RETRY=4
+    cargo fetch --locked
+    cargo build --frozen --release --jobs 2
+}
+
+package() {
+    install -Dm755 "$builddir/target/release/tokei" "$pkgdir/usr/bin/tokei"
+    install -Dm644 "$srcdir/tokei-$version/LICENCE-MIT" "$pkgdir/usr/share/licenses/$name/LICENCE-MIT"
+    install -Dm644 "$srcdir/tokei-$version/LICENCE-APACHE" "$pkgdir/usr/share/licenses/$name/LICENCE-APACHE"
+}

@@ -1,0 +1,21 @@
+name=jc
+version=1.26.3
+release=1
+arch=x86_64
+description='Convert command output and files to structured JSON'
+license=MIT
+upstream_url=https://github.com/kellyjonbrazil/jc
+depends=(glibc)
+makedepends=()
+source=("https://github.com/kellyjonbrazil/jc/releases/download/v1.26.3/jc-1.26.3-linux-x86_64.tar.gz")
+sha256sums=(6892ec1b4facd7be076ee5677931d6df05afa7f6d00019e4ead6111785375654)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/jc" "$pkgdir/usr/bin/jc"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

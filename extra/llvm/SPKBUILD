@@ -1,0 +1,36 @@
+name=llvm
+version=23.1.8
+release=1
+arch=x86_64
+description="LLVM compiler infrastructure and development files"
+license="Apache-2.0 WITH LLVM-exception"
+upstream_url=https://llvm.org/
+depends=(glibc libgcc libstdc++ zlib zstd)
+makedepends=(cmake gcc ninja python)
+source=("https://github.com/llvm/llvm-project/releases/download/llvmorg-$version/llvm-project-$version.src.tar.xz")
+sha256sums=(3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433)
+
+build() {
+    cmake -S "$srcdir/llvm-project-$version.src/llvm" -B "$builddir/llvm" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/lib/llvm-23 \
+        -DLLVM_TARGETS_TO_BUILD='X86;AMDGPU;SPIRV' -DLLVM_ENABLE_PROJECTS='clang;lld' \
+        -DLLVM_BUILD_LLVM_DYLIB=ON -DLLVM_LINK_LLVM_DYLIB=ON \
+        -DLLVM_ENABLE_LIBXML2=OFF -DLLVM_INCLUDE_DOCS=OFF -DLLVM_INCLUDE_TESTS=OFF \
+        -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF
+    cmake --build "$builddir/llvm" --parallel 3
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/llvm"
+    install -d "$pkgdir/usr/bin"
+    local tool command
+    for tool in "$pkgdir/usr/lib/llvm-23/bin"/llvm-*; do
+        command=${tool##*/}
+        ln -s "../lib/llvm-23/bin/$command" "$pkgdir/usr/bin/$command"
+    done
+    for command in llc lli opt; do
+        ln -s "../lib/llvm-23/bin/$command" "$pkgdir/usr/bin/$command"
+    done
+    install -Dm644 "$srcdir/llvm-project-$version.src/llvm/LICENSE.TXT" \
+        "$pkgdir/usr/share/licenses/$name/LICENSE.TXT"
+}

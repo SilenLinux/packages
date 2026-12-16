@@ -1,0 +1,22 @@
+name=kubectl
+version=1.37.4
+release=1
+arch=x86_64
+description="Command-line client for the Kubernetes API"
+license=Apache-2.0
+upstream_url=https://kubernetes.io/
+depends=(ca-certificates)
+makedepends=()
+source=("https://dl.k8s.io/release/v1.37.4/bin/linux/amd64/kubectl")
+sha256sums=(dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8)
+noextract=(kubectl)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/kubectl" "$pkgdir/usr/bin/kubectl"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

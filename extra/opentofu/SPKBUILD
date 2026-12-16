@@ -1,0 +1,21 @@
+name=opentofu
+version=1.13.11
+release=1
+arch=x86_64
+description='Manage infrastructure from declarative configuration'
+license=MPL-2.0
+upstream_url=https://github.com/opentofu/opentofu
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_linux_amd64.tar.gz")
+sha256sums=(a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/tofu" "$pkgdir/usr/bin/tofu"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    printf '%s\n' "https://github.com/opentofu/opentofu/releases/tag/v1.13.11" > "$pkgdir/usr/share/licenses/$name/SOURCE"
+}

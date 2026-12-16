@@ -1,0 +1,23 @@
+name=sops
+version=3.13.3
+release=1
+arch=x86_64
+description='Encrypt and edit structured configuration files'
+license=MPL-2.0
+upstream_url=https://github.com/getsops/sops
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64")
+sha256sums=(e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b)
+noextract=(sops-v3.13.3.linux.amd64)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/sops-v3.13.3.linux.amd64" "$pkgdir/usr/bin/sops"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    printf '%s\n' "https://github.com/getsops/sops/releases/tag/v3.13.3" > "$pkgdir/usr/share/licenses/$name/SOURCE"
+}

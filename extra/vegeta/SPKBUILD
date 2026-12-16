@@ -1,0 +1,21 @@
+name=vegeta
+version=12.13.0
+release=1
+arch=x86_64
+description='Measure HTTP request latency and throughput'
+license=MIT
+upstream_url=https://github.com/tsenart/vegeta
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/tsenart/vegeta/releases/download/v12.13.0/vegeta_12.13.0_linux_amd64.tar.gz")
+sha256sums=(e8759ce45c14e18374bdccd3ba6068197bc3a9f9b7e484db3837f701b9d12e61)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/vegeta" "$pkgdir/usr/bin/vegeta"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

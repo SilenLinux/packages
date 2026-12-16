@@ -1,0 +1,21 @@
+name=ty
+version=1.4.0
+release=1
+arch=x86_64
+description='Type-check Python code and provide editor diagnostics'
+license=MIT
+upstream_url=https://github.com/astral-sh/ty
+depends=()
+makedepends=()
+source=("https://github.com/astral-sh/ty/releases/download/1.4.0/ty-x86_64-unknown-linux-musl.tar.gz")
+sha256sums=(80ec879076c2c97f33c19f22600ea3a60bc9bf631703beb4d17bfbb8fea7cb01)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/ty-x86_64-unknown-linux-musl/ty" "$pkgdir/usr/bin/ty"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

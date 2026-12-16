@@ -1,0 +1,37 @@
+name=zip
+version=3.0
+release=1
+arch=x86_64
+description="Create and update ZIP archives"
+license=Info-ZIP
+upstream_url=https://infozip.sourceforge.net/Zip.html
+depends=(glibc libbz2)
+makedepends=(gcc make patch)
+source=(
+    "https://downloads.sourceforge.net/project/infozip/Zip%203.x%20%28latest%29/3.0/zip30.tar.gz"
+    "https://deb.debian.org/debian/pool/main/z/zip/zip_3.0-15+deb13u1.debian.tar.xz"
+)
+sha256sums=(
+    f0e8bb1f9b7eb0b01285495a2699df3a4b766784c1765a8f1aeedf63c0806369
+    c0e284982dcfd6078aa02086dfc786e4f2a5df02ed3a94c6db73cf6c46849136
+)
+
+build() {
+    cd "$srcdir/zip30"
+    local patchfile
+    while IFS= read -r patchfile; do
+        patch --batch --forward -p1 < "$srcdir/debian/patches/$patchfile"
+    done < "$srcdir/debian/patches/series"
+    sh unix/configure gcc '-std=gnu89 -O2 -Wall -I. -DUNIX'
+    make -f unix/Makefile -j2 generic
+}
+
+package() {
+    cd "$srcdir/zip30"
+    local tool
+    for tool in zip zipcloak zipnote zipsplit; do
+        install -Dm755 "$tool" "$pkgdir/usr/bin/$tool"
+        install -Dm644 "man/$tool.1" "$pkgdir/usr/share/man/man1/$tool.1"
+    done
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

@@ -1,0 +1,21 @@
+name=lychee
+version=0.24.2
+release=1
+arch=x86_64
+description='Check for broken links in documents and websites'
+license='MIT OR Apache-2.0'
+upstream_url=https://github.com/lycheeverse/lychee
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz")
+sha256sums=(73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/lychee-x86_64-unknown-linux-musl/lychee" "$pkgdir/usr/bin/lychee"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

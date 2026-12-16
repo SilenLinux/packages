@@ -1,0 +1,21 @@
+name=croc
+version=11.7.3
+release=1
+arch=x86_64
+description='Transfer files between computers with a shared code'
+license=MIT
+upstream_url=https://github.com/schollz/croc
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/schollz/croc/releases/download/v11.7.3/croc_v11.7.3_Linux-64bit.tar.gz")
+sha256sums=(30a29f2f6df866cbb8a89a3d9dd771b61d322b72ff6e92793f596eb8ca06fc3c)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/croc" "$pkgdir/usr/bin/croc"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/src/codephrase/wordlists/LICENSE.txt" "$pkgdir/usr/share/licenses/$name/LICENSE.txt"
+}

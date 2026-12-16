@@ -1,0 +1,23 @@
+name=zola
+version=0.23.6
+release=1
+arch=x86_64
+description='Build static sites from content and templates'
+license=MIT
+upstream_url=https://github.com/getzola/zola
+depends=()
+makedepends=()
+source=("https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-musl.tar.gz")
+sha256sums=(7d77a4220a4f699cba2fc0e0c7859f780e887e269159ad4fab90e11ea16c906f)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/zola" "$pkgdir/usr/bin/zola"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/LICENSE-MIT" "$pkgdir/usr/share/licenses/$name/LICENSE-MIT"
+    install -d "$pkgdir/usr/share/man/man1"
+    install -m644 "$srcdir/artifacts/"*.1 "$pkgdir/usr/share/man/man1/"
+}

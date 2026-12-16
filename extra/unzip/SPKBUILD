@@ -1,0 +1,42 @@
+name=unzip
+version=6.0
+release=1
+arch=x86_64
+description="List, test and unpack ZIP archives"
+license=Info-ZIP
+upstream_url=https://infozip.sourceforge.net/UnZip.html
+depends=(glibc libbz2 bash grep sed)
+makedepends=(gcc make patch)
+source=(
+    "https://downloads.sourceforge.net/project/infozip/UnZip%206.x%20%28latest%29/UnZip%206.0/unzip60.tar.gz"
+    "https://deb.debian.org/debian/pool/main/u/unzip/unzip_6.0-29+deb13u1.debian.tar.xz"
+)
+sha256sums=(
+    036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37
+    32716adbdf903ee4e7e28f8c9884fc3459b22b2214e0ff4cefc0ab9839f43481
+)
+
+build() {
+    cd "$srcdir/unzip60"
+    local patchfile
+    while IFS= read -r patchfile; do
+        [[ "$patchfile" != 02-this-is-debian-unzip.patch ]] || continue
+        patch --batch --forward -p1 < "$srcdir/debian/patches/$patchfile"
+    done < "$srcdir/debian/patches/series"
+    make -f unix/Makefile -j2 CC=gcc D_USE_BZ2=-DUSE_BZIP2 L_BZ2=-lbz2 \
+        CF='-std=gnu89 -O2 -Wall -I. -DWILD_STOP_AT_DIR -DLARGE_FILE_SUPPORT -DUNICODE_SUPPORT -DUNICODE_WCHAR -DUTF8_MAYBE_NATIVE -DNO_LCHMOD -DDATE_FORMAT=DF_YMD -DUSE_BZIP2 -DIZ_HAVE_UXUIDGID -DNOMEMCPY -DNO_WORKING_ISPRINT' \
+        unzips
+}
+
+package() {
+    cd "$srcdir/unzip60"
+    local tool
+    for tool in unzip funzip unzipsfx; do
+        install -Dm755 "$tool" "$pkgdir/usr/bin/$tool"
+    done
+    ln -s unzip "$pkgdir/usr/bin/zipinfo"
+    install -Dm755 unix/zipgrep "$pkgdir/usr/bin/zipgrep"
+    install -d "$pkgdir/usr/share/man/man1"
+    install -m644 man/*.1 "$pkgdir/usr/share/man/man1/"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

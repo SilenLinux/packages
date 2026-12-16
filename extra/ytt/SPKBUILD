@@ -1,0 +1,22 @@
+name=ytt
+version=0.56.0
+release=1
+arch=x86_64
+description='Template and overlay YAML configuration'
+license=Apache-2.0
+upstream_url=https://github.com/carvel-dev/ytt
+depends=()
+makedepends=()
+source=("https://github.com/carvel-dev/ytt/releases/download/v0.56.0/ytt-linux-amd64")
+sha256sums=(b6dd3ed8774c98e17f0e6d5d50486ab796b455d4068cc2dde761e78694303300)
+noextract=(ytt-linux-amd64)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/ytt-linux-amd64" "$pkgdir/usr/bin/ytt"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

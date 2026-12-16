@@ -1,0 +1,22 @@
+name=tealdeer
+version=1.9.1
+release=1
+arch=x86_64
+description='Read concise command examples from TLDR pages'
+license='MIT OR Apache-2.0'
+upstream_url=https://github.com/dbrgn/tealdeer
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/tealdeer-rs/tealdeer/releases/download/v1.9.1/tealdeer-linux-x86_64-musl")
+sha256sums=(5a9c3f0691b9cf375ee5c99de802885f3d50498cf686a539e2ddda028eb6b4f6)
+noextract=(tealdeer-linux-x86_64-musl)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/tealdeer-linux-x86_64-musl" "$pkgdir/usr/bin/tldr"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

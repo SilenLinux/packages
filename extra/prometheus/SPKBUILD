@@ -1,0 +1,23 @@
+name=prometheus
+version=3.17.0
+release=1
+arch=x86_64
+description='Collect, query and alert on time-series metrics'
+license=Apache-2.0
+upstream_url=https://github.com/prometheus/prometheus
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/prometheus/prometheus/releases/download/v3.17.0/prometheus-3.17.0.linux-amd64.tar.gz")
+sha256sums=(9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/prometheus-3.17.0.linux-amd64/prometheus" "$pkgdir/usr/bin/prometheus"
+    install -Dm644 "$srcdir/prometheus-3.17.0.linux-amd64/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/prometheus-3.17.0.linux-amd64/NOTICE" "$pkgdir/usr/share/licenses/$name/NOTICE"
+    install -Dm755 "$srcdir/prometheus-3.17.0.linux-amd64/promtool" "$pkgdir/usr/bin/promtool"
+    install -Dm644 "$srcdir/prometheus-3.17.0.linux-amd64/prometheus.yml" "$pkgdir/usr/share/doc/$name/prometheus.yml"
+}

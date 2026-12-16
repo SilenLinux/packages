@@ -1,0 +1,22 @@
+name=argocd
+version=3.6.7
+release=1
+arch=x86_64
+description='Command-line client for Argo CD deployments'
+license=Apache-2.0
+upstream_url=https://github.com/argoproj/argo-cd
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/argoproj/argo-cd/releases/download/v3.6.7/argocd-linux-amd64")
+sha256sums=(ba0626c66c1edb9f2e0b19ed3bae641c9994c915abb586e3ff226a58bd19034b)
+noextract=(argocd-linux-amd64)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/argocd-linux-amd64" "$pkgdir/usr/bin/argocd"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

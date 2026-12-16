@@ -1,0 +1,26 @@
+name=sdl3
+version=3.4.22
+release=1
+arch=x86_64
+description="SDL 3 multimedia library and development files"
+license=Zlib
+upstream_url=https://www.libsdl.org/
+depends=(glibc alsa-lib wayland libxkbcommon libx11 libxext libxcursor libxfixes libxi libxrandr vulkan-loader)
+makedepends=(cmake gcc ninja pkgconf wayland-protocols wayland-scanner xorgproto)
+source=("https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22.tar.gz")
+sha256sums=(60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427)
+
+build() {
+    cmake -S "$srcdir/SDL3-$version" -B "$builddir/sdl" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib -DSDL_STATIC=OFF -DSDL_TESTS=OFF \
+        -DSDL_WAYLAND=ON -DSDL_WAYLAND_LIBDECOR=OFF -DSDL_ALSA=ON \
+        -DSDL_PULSEAUDIO=OFF -DSDL_PIPEWIRE=OFF -DSDL_JACK=OFF \
+        -DSDL_LIBTHAI=OFF -DSDL_FRIBIDI=OFF -DSDL_X11_XSCRNSAVER=OFF
+    cmake --build "$builddir/sdl" --parallel 2
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/sdl"
+    install -Dm644 "$srcdir/SDL3-$version/LICENSE.txt" "$pkgdir/usr/share/licenses/$name/LICENSE.txt"
+}

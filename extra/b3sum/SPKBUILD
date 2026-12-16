@@ -1,0 +1,22 @@
+name=b3sum
+version=1.8.9
+release=1
+arch=x86_64
+description='Calculate and verify BLAKE3 hashes'
+license='CC0-1.0 OR Apache-2.0'
+upstream_url=https://github.com/BLAKE3-team/BLAKE3
+depends=()
+makedepends=()
+source=("https://github.com/BLAKE3-team/BLAKE3/releases/download/1.8.9/b3sum_linux_x64_bin")
+sha256sums=(485254ddd11d29ec6c395f71e022f4a481e73868f531accb5f92391994503305)
+noextract=(b3sum_linux_x64_bin)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/b3sum_linux_x64_bin" "$pkgdir/usr/bin/b3sum"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}
