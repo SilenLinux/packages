@@ -21,8 +21,11 @@ Run `spk build` next to the recipe with rootless Podman and a verified Silen
 build image set in `SPK_BUILD_IMAGE`. The official image is still pending.
 GNU Hello has run on the independent live system.
 
-Release archives are uploaded with `scripts/publish.sh`. It also writes the
-signed repository index. Run `scripts/audit.sh` to compare every recipe with
-the latest published index. See [the publishing
-steps](docs/SPKBUILD.md#publishing) and [install and audit
-usage](docs/SPKBUILD.md#installing-packages).
+Package archives are shared by main and testing. Upload each archive to a
+package release once and keep its URL and contents immutable. Stage the signed
+inventory with `scripts/publish-branch.sh stage`. After validation, publish it
+with `scripts/publish-branch.sh promote`. Main retains the existing GitHub
+latest-release URL. Testing uses the `index-testing` ref. Refresh testing
+against main after promoting a new main inventory.
+
+Run `scripts/audit.sh` to compare recipes with the published inventory.

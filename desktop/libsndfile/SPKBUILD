@@ -1,0 +1,40 @@
+name=libsndfile
+version=1.2.2
+release=1
+arch=x86_64
+description="Library for reading and writing audio files"
+license=LGPL-2.1-or-later
+upstream_url="https://libsndfile.github.io/libsndfile/"
+
+depends=(glibc)
+makedepends=(gcc make pkg-config)
+
+source=("https://github.com/libsndfile/libsndfile/releases/download/${version}/libsndfile-${version}.tar.xz")
+sha256sums=(3799ca9924d3125038880367bf1468e53a1b7e3686a934f098b7e1d286cdb80e)
+build() {
+    mkdir -p "$builddir/libsndfile"
+    cd "$builddir/libsndfile"
+export CFLAGS="${CFLAGS:-} -std=gnu17"
+    "$srcdir/libsndfile-$version/configure" \
+        --prefix=/usr \
+        --libdir=/usr/lib \
+        --disable-static \
+        --disable-external-libs \
+        --disable-mpeg \
+        --disable-sqlite \
+        --disable-alsa \
+        --disable-full-suite
+
+    make -j"${JOBS:-4}"
+}
+
+package() {
+    make -C "$builddir/libsndfile" \
+        DESTDIR="$pkgdir" install
+
+    rm -f "$pkgdir"/usr/lib/*.la
+
+    install -Dm644 \
+        "$srcdir/libsndfile-$version/COPYING" \
+        "$pkgdir/usr/share/licenses/$name/COPYING"
+}

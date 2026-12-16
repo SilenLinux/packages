@@ -1,13 +1,13 @@
 name=pipewire
 version=1.6.12
-release=1
+release=2
 arch=x86_64
 description="Multimedia server with ALSA and PulseAudio support"
 license="MIT AND LGPL-2.1-or-later"
 upstream_url="https://pipewire.org/"
 
-depends=(glibc alsa-lib dbus systemd)
-makedepends=(gcc meson ninja pkg-config python)
+depends=(glibc alsa-lib dbus libsndfile systemd)
+makedepends=(gcc meson ninja pkgconf python)
 
 source=("https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/${version}/pipewire-${version}.tar.bz2")
 sha256sums=(21f8e48f8cd0eaf9ade514c5088c267317d2e99c947277841a8480e721147e23)
@@ -16,7 +16,7 @@ build() {
     meson setup "$builddir/pipewire" "$srcdir/pipewire-$version" \
         --prefix=/usr --sysconfdir=/etc --libdir=lib --buildtype=release --wrap-mode=nodownload \
         -Dauto_features=disabled -Dalsa=enabled -Dpipewire-alsa=enabled -Ddbus=enabled \
-        -Dlibsystemd=enabled -Dlogind=enabled -Dudev=enabled -Dudevrulesdir=/usr/lib/udev/rules.d \
+        -Dsndfile=enabled -Dpw-cat=enabled -Dlibsystemd=enabled -Dlogind=enabled -Dudev=enabled -Dudevrulesdir=/usr/lib/udev/rules.d \
         -Dsystemd-user-service=enabled -Dsystemd-user-unit-dir=/usr/lib/systemd/user \
         -Dsession-managers=/usr/bin/wireplumber -Dexamples=disabled -Dtests=disabled \
         -Ddocs=disabled -Dman=disabled -Dpipewire-jack=disabled -Dpipewire-v4l2=disabled

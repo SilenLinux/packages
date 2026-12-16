@@ -1,0 +1,16 @@
+name=silen-live-audio
+version=1.0
+release=3
+arch=x86_64
+description="Silen desktop audio package selection"
+license=MIT
+upstream_url="https://github.com/SilenLinux/SilenLinux"
+depends=(alsa-lib alsa-ucm-conf alsa-utils libpulse pipewire rtkit wireplumber)
+
+build() {
+    return 0
+}
+
+package() {
+    test -d "$pkgdir"
+}

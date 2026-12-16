@@ -1,0 +1,26 @@
+name=libpulse
+version=17.0
+release=1
+arch=x86_64
+description="PulseAudio client libraries and utilities"
+license=LGPL-2.1-or-later
+upstream_url="https://www.freedesktop.org/wiki/Software/PulseAudio/"
+depends=(glibc glib dbus libsndfile libcap)
+makedepends=(gcc meson ninja pkgconf)
+source=("https://freedesktop.org/software/pulseaudio/releases/pulseaudio-$version.tar.xz")
+sha256sums=(053794d6671a3e397d849e478a80b82a63cb9d8ca296bd35b73317bb5ceb87b5)
+
+build() {
+    CFLAGS="${CFLAGS:-} -std=gnu17" meson setup "$builddir/libpulse" "$srcdir/pulseaudio-$version" \
+        --prefix=/usr --libdir=lib --sysconfdir=/etc --buildtype=release --wrap-mode=nodownload \
+        -Dauto_features=disabled -Ddaemon=false -Dclient=true -Ddatabase=simple \
+        -Dglib=enabled -Ddbus=enabled -Ddoxygen=false -Dman=false -Dtests=false
+    meson compile -C "$builddir/libpulse" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/libpulse" --no-rebuild
+    install -Dm644 "$srcdir/pulseaudio-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    test -x "$pkgdir/usr/bin/pactl"
+    test ! -e "$pkgdir/usr/bin/pulseaudio"
+}
