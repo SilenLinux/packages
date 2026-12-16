@@ -1,0 +1,21 @@
+name=eksctl
+version=0.234.0
+release=1
+arch=x86_64
+description='Manage Amazon EKS Kubernetes clusters'
+license=Apache-2.0
+upstream_url=https://github.com/eksctl-io/eksctl
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/eksctl-io/eksctl/releases/download/v0.234.0/eksctl_Linux_amd64.tar.gz")
+sha256sums=(d79a3fb8f60031685b685718d4fcf7ca11cc55f1eb35e441c95a8f4c57c8dae2)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/eksctl" "$pkgdir/usr/bin/eksctl"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

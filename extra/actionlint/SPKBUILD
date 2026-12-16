@@ -1,0 +1,21 @@
+name=actionlint
+version=1.7.12
+release=1
+arch=x86_64
+description='Validate GitHub Actions workflow files'
+license=MIT
+upstream_url=https://github.com/rhysd/actionlint
+depends=()
+makedepends=()
+source=("https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz")
+sha256sums=(8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/actionlint" "$pkgdir/usr/bin/actionlint"
+    install -Dm644 "$srcdir/LICENSE.txt" "$pkgdir/usr/share/licenses/$name/LICENSE.txt"
+    install -Dm644 "$srcdir/man/actionlint.1" "$pkgdir/usr/share/man/man1/actionlint.1"
+}

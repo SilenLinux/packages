@@ -1,0 +1,30 @@
+name=lsof
+version=4.99.7
+release=1
+arch=x86_64
+description="List open files and sockets by process"
+license=lsof
+upstream_url=https://github.com/lsof-org/lsof
+depends=(glibc libtirpc)
+makedepends=(gcc make pkgconf)
+source=("https://github.com/lsof-org/lsof/releases/download/$version/lsof-$version.tar.gz")
+sha256sums=(4a10391aab0b8ce1f539e82a1966693b2a6cf225972a6504ebb7ec4fa71675de)
+
+build() {
+    "$srcdir/lsof-$version/configure" --prefix=/usr --bindir=/usr/bin \
+        --sbindir=/usr/bin --with-libtirpc
+    make -j2 lsof
+}
+
+package() {
+    install -Dm755 lsof "$pkgdir/usr/bin/lsof"
+    install -d "$pkgdir/usr/share/man/man8"
+    while IFS= read -r line; do
+        case "$line" in
+            '.so ./version') cat version ;;
+            '.so ./00DIALECTS') cat "$srcdir/lsof-$version/00DIALECTS" ;;
+            *) printf '%s\n' "$line" ;;
+        esac
+    done < "$srcdir/lsof-$version/Lsof.8" > "$pkgdir/usr/share/man/man8/lsof.8"
+    install -Dm644 "$srcdir/lsof-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

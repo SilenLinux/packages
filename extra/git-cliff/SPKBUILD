@@ -1,0 +1,22 @@
+name=git-cliff
+version=2.14.2
+release=1
+arch=x86_64
+description='Generate changelogs from Git history'
+license='MIT OR Apache-2.0'
+upstream_url=https://github.com/orhun/git-cliff
+depends=(git)
+makedepends=()
+source=("https://github.com/orhun/git-cliff/releases/download/v2.14.2/git-cliff-2.14.2-x86_64-unknown-linux-musl.tar.gz")
+sha256sums=(fa21e2fc70046fcfd0e43e5e4613873ab799aff3d9dc8559c00d31b270e417d0)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/git-cliff-2.14.2/git-cliff" "$pkgdir/usr/bin/git-cliff"
+    install -Dm644 "$srcdir/git-cliff-2.14.2/LICENSE-APACHE" "$pkgdir/usr/share/licenses/$name/LICENSE-APACHE"
+    install -Dm644 "$srcdir/git-cliff-2.14.2/LICENSE-MIT" "$pkgdir/usr/share/licenses/$name/LICENSE-MIT"
+    install -Dm644 "$srcdir/git-cliff-2.14.2/man/git-cliff.1" "$pkgdir/usr/share/man/man1/git-cliff.1"
+}

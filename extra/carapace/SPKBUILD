@@ -1,0 +1,20 @@
+name=carapace
+version=1.8.6
+release=1
+arch=x86_64
+description='Generate shell completions for command-line programs'
+license=MIT
+upstream_url=https://github.com/carapace-sh/carapace-bin
+depends=()
+makedepends=()
+source=("https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_linux_amd64.tar.gz")
+sha256sums=(d9e4b66ff3085a92637baa77f5543f3e1d1344414e0c1086871e9cd4645532ae)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/carapace" "$pkgdir/usr/bin/carapace"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

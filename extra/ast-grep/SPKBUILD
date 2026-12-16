@@ -1,0 +1,21 @@
+name=ast-grep
+version=0.51.4
+release=1
+arch=x86_64
+description='Search and rewrite source code using syntax trees'
+license=MIT
+upstream_url=https://github.com/ast-grep/ast-grep
+depends=(glibc libgcc)
+makedepends=(libarchive)
+source=("https://github.com/ast-grep/ast-grep/releases/download/0.51.4/app-x86_64-unknown-linux-gnu.zip")
+sha256sums=(d45e3e09868fe7feda84a8d3ea507529c651b5a251e4a39b628a4030180b02e1)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/ast-grep" "$pkgdir/usr/bin/ast-grep"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

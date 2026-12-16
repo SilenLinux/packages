@@ -1,0 +1,20 @@
+name=gojq
+version=0.12.21
+release=1
+arch=x86_64
+description='Query and transform JSON using the jq language'
+license=MIT
+upstream_url=https://github.com/itchyny/gojq
+depends=()
+makedepends=()
+source=("https://github.com/itchyny/gojq/releases/download/v0.12.21/gojq_v0.12.21_linux_amd64.tar.gz")
+sha256sums=(065ba52401a5fdc1f3e475ba392c55783c5752a4779c0a1e8359fc94a7b53e5f)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/gojq_v0.12.21_linux_amd64/gojq" "$pkgdir/usr/bin/gojq"
+    install -Dm644 "$srcdir/gojq_v0.12.21_linux_amd64/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

@@ -1,0 +1,20 @@
+name=hugo
+version=0.172.3
+release=1
+arch=x86_64
+description='Generate static websites from templates and content'
+license=Apache-2.0
+upstream_url=https://github.com/gohugoio/hugo
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/gohugoio/hugo/releases/download/v0.172.3/hugo_0.172.3_linux-amd64.tar.gz")
+sha256sums=(b05a8b1bb32e36b4e87e83b9f3ea26ccb1376c52385b9e9b919ddcf4832ad57f)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/hugo" "$pkgdir/usr/bin/hugo"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

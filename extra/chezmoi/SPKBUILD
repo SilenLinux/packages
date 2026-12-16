@@ -1,0 +1,20 @@
+name=chezmoi
+version=2.75.0
+release=1
+arch=x86_64
+description='Manage configuration files across machines'
+license=MIT
+upstream_url=https://github.com/twpayne/chezmoi
+depends=(git ca-certificates)
+makedepends=()
+source=("https://github.com/twpayne/chezmoi/releases/download/v2.75.0/chezmoi_2.75.0_linux-musl_amd64.tar.gz")
+sha256sums=(5117ee4996fd161b4c0cf581f082f1c5c9277a5cfedc858c280a11a00ce71649)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/chezmoi" "$pkgdir/usr/bin/chezmoi"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

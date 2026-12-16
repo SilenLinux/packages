@@ -1,0 +1,20 @@
+name=editorconfig-checker
+version=4.0.2
+release=1
+arch=x86_64
+description='Check source files against EditorConfig rules'
+license=MIT
+upstream_url=https://github.com/editorconfig-checker/editorconfig-checker
+depends=()
+makedepends=()
+source=("https://github.com/editorconfig-checker/editorconfig-checker/releases/download/v4.0.2/editorconfig-checker-linux-amd64.tar.gz")
+sha256sums=(44efaef3ed14c6ab52eb87481d78e5e5c204796dccf26e2f4598a61ba17f8003)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/editorconfig-checker" "$pkgdir/usr/bin/editorconfig-checker"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

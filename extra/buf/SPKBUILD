@@ -1,0 +1,22 @@
+name=buf
+version=1.76.0
+release=1
+arch=x86_64
+description='Build and lint Protocol Buffers schemas'
+license=Apache-2.0
+upstream_url=https://github.com/bufbuild/buf
+depends=(ca-certificates)
+makedepends=()
+source=("https://github.com/bufbuild/buf/releases/download/v1.76.0/buf-Linux-x86_64.tar.gz")
+sha256sums=(438d5cb18211b3109897eeb2b5665c4e34a649613cbec305f3088417a4e07f1d)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/buf/bin/buf" "$pkgdir/usr/bin/buf"
+    install -Dm644 "$srcdir/buf/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -d "$pkgdir/usr/share/man/man1"
+    install -m644 "$srcdir/buf/share/man/man1/"*.1 "$pkgdir/usr/share/man/man1/"
+}

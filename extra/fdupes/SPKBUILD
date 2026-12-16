@@ -1,0 +1,24 @@
+name=fdupes
+version=2.5.2
+release=1
+arch=x86_64
+description="Find duplicate files by content"
+license=MIT
+upstream_url=https://github.com/adrianlopezroche/fdupes
+depends=(glibc ncurses pcre2-32 sqlite)
+makedepends=(gcc make ncurses-devel)
+source=("https://github.com/adrianlopezroche/fdupes/releases/download/v$version/fdupes-$version.tar.gz")
+sha256sums=(6348b11315381125360a8b9d212926de696142066bd1ddd3fd88cd080d13a18f)
+local_source=src
+
+build() {
+    cd "$srcdir/fdupes-$version"
+    ./configure --prefix=/usr
+    make -j2
+}
+
+package() {
+    cd "$srcdir/fdupes-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

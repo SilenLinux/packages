@@ -1,0 +1,21 @@
+name=jq-lsp
+version=0.1.19
+release=1
+arch=x86_64
+description='Language server for jq programs'
+license=MIT
+upstream_url=https://github.com/wader/jq-lsp
+depends=()
+makedepends=()
+source=("https://github.com/wader/jq-lsp/releases/download/v0.1.19/jq-lsp_0.1.19_linux_amd64.tar.gz")
+sha256sums=(4c1688fc1575d657488badaa644c7938dc90a9a637868c504b9d576193676f28)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/jq-lsp" "$pkgdir/usr/bin/jq-lsp"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

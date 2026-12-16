@@ -1,0 +1,21 @@
+name=goreleaser
+version=2.20.6
+release=1
+arch=x86_64
+description='Build and package command-line projects for release'
+license=MIT
+upstream_url=https://github.com/goreleaser/goreleaser
+depends=(git ca-certificates)
+makedepends=()
+source=("https://github.com/goreleaser/goreleaser/releases/download/v2.20.6/goreleaser_Linux_x86_64.tar.gz")
+sha256sums=(73322553fcadde34cb79b8f889d97f08065d9eb33d54aa99a14500fd3c3def02)
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/goreleaser" "$pkgdir/usr/bin/goreleaser"
+    install -Dm644 "$srcdir/LICENSE.md" "$pkgdir/usr/share/licenses/$name/LICENSE.md"
+    install -Dm644 "$srcdir/manpages/goreleaser.1.gz" "$pkgdir/usr/share/man/man1/goreleaser.1.gz"
+}
