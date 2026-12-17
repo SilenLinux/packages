@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-    echo 'Usage: scripts/publish-branch.sh stage BRANCH SERIAL ASSET_TAG KEY.pem RELEASE_DIR' >&2
+    echo 'Usage: scripts/publish-branch.sh stage BRANCH SERIAL ASSET_TAG KEY.pem RELEASE_DIR [ASSET_LIST]' >&2
     echo '       scripts/publish-branch.sh promote BRANCH STAGING_DIR' >&2
     exit 2
 }
@@ -25,7 +25,7 @@ latest_testing() {
 
 case $operation in
 stage)
-    (($# == 6)) || usage
+    (($# == 6 || $# == 7)) || usage
     serial=$3
     tag=$4
     key=$5
@@ -50,6 +50,9 @@ stage)
     shopt -s nullglob
     [[ -d $release_dir ]] || { echo "Missing release directory $release_dir" >&2; exit 1; }
     archives=("$release_dir"/*.spk)
+    if (($# == 7)); then
+        args+=(--assets "$7")
+    fi
     "$spk" index "$serial" "https://github.com/$repo/releases/download/$tag/" "$key" \
         "${args[@]}" "${archives[@]}" > "$scratch/index.signed"
     printf '%s\n' "$repo" "$branch" "$serial" "$main" "$testing" > "$scratch/state"
