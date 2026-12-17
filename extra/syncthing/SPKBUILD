@@ -1,0 +1,25 @@
+name=syncthing
+version=2.2.0
+release=1
+arch=x86_64
+description='Continuous file synchronization program'
+license='MPL-2.0'
+upstream_url=https://github.com/syncthing/syncthing
+depends=()
+makedepends=()
+source=("https://github.com/syncthing/syncthing/releases/download/v2.2.0/syncthing-linux-amd64-v2.2.0.tar.gz")
+sha256sums=(7482a95771c7ac7adf1b59dd1c471ca11ab54387c35557a209d09a7b363dcda4)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/syncthing-linux-amd64-v2.2.0/syncthing" "$pkgdir/usr/bin/syncthing"
+    install -Dm644 "$srcdir/syncthing-linux-amd64-v2.2.0/etc/linux-systemd/user/syncthing.service" "$pkgdir/usr/lib/systemd/user/syncthing.service"
+    install -Dm644 "$srcdir/syncthing-linux-amd64-v2.2.0/etc/linux-systemd/system/syncthing@.service" "$pkgdir/usr/lib/systemd/system/syncthing@.service"
+    install -Dm644 "$srcdir/syncthing-linux-amd64-v2.2.0/etc/linux-desktop/syncthing-start.desktop" "$pkgdir/usr/share/applications/syncthing-start.desktop"
+    install -Dm644 "$srcdir/syncthing-linux-amd64-v2.2.0/etc/linux-desktop/syncthing-ui.desktop" "$pkgdir/usr/share/applications/syncthing-ui.desktop"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

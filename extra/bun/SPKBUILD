@@ -1,0 +1,22 @@
+name=bun
+version=1.4.5
+release=1
+arch=x86_64
+description='Fast JavaScript runtime, bundler, test runner and package manager'
+license=MIT
+upstream_url=https://github.com/oven-sh/bun
+depends=(glibc libgcc libstdc++ ca-certificates)
+makedepends=(libarchive)
+source=("https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-baseline.zip")
+sha256sums=(dcb23a18a1c2fff12d57bcef696dbbb42eb67fde29f43816ecb595459a24c463)
+local_source=src
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/bun-linux-x64-baseline/bun" "$pkgdir/usr/bin/bun"
+    ln -s bun "$pkgdir/usr/bin/bunx"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

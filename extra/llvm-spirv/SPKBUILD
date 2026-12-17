@@ -1,0 +1,29 @@
+name=llvm-spirv
+version=23.1.4
+release=1
+arch=x86_64
+description="Translate LLVM bitcode to and from Khronos SPIR-V"
+license="Apache-2.0 WITH LLVM-exception"
+upstream_url=https://github.com/KhronosGroup/SPIRV-LLVM-Translator
+depends=(glibc libgcc libstdc++ llvm)
+makedepends=(cmake gcc ninja pkgconf)
+_revision=0a86eddc08bf94fd7336ec4cb486aa29d27ca54b
+_headers_revision=5c6004e758e0c80185ef2cee93ae5c10fa342a5b
+source=("https://codeload.github.com/KhronosGroup/SPIRV-LLVM-Translator/tar.gz/0a86eddc08bf94fd7336ec4cb486aa29d27ca54b" "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/5c6004e758e0c80185ef2cee93ae5c10fa342a5b")
+sha256sums=(7079373b712c856fc578f88166e651067410d3edaab614dea1549408fedae251 cc1bdb9d3ecee75c00eab4e60387909d27152ec5f13ac928ee984ae952b6f70c)
+
+build() {
+    cmake -S "$srcdir/SPIRV-LLVM-Translator-$_revision" -B "$builddir/translator" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH=/usr/lib/llvm-23/lib \
+        -DLLVM_DIR=/usr/lib/llvm-23/lib/cmake/llvm -DBUILD_SHARED_LIBS=ON \
+        -DLLVM_SPIRV_INCLUDE_TESTS=OFF -DLLVM_SPIRV_ENABLE_LIBSPIRV_DIS=OFF \
+        -DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR="$srcdir/SPIRV-Headers-$_headers_revision"
+    cmake --build "$builddir/translator" --parallel 2
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/translator"
+    install -Dm644 "$srcdir/SPIRV-LLVM-Translator-$_revision/LICENSE.TXT" \
+        "$pkgdir/usr/share/licenses/$name/LICENSE.TXT"
+}
