@@ -2,12 +2,12 @@
 # Source verification: Homebrew formula stable upstream URL and checksum (third-party cross-check)
 name=cmus
 version=2.13.1
-release=1
+release=2
 arch=x86_64
 description='cmus upstream package (preview)'
 license=GPL-2.0-or-later
 upstream_url=https://cmus.github.io/
-depends=(glibc ncurses alsa-lib ffmpeg)
+depends=(glibc ncurses alsa-lib ffmpeg systemd)
 makedepends=(gcc make pkgconf)
 source=(https://github.com/cmus/cmus/archive/refs/tags/v2.13.1.tar.gz)
 sha256sums=(b328827cfbb683e645d236d58d633127a2ed3eb703377151b18ad8a66b1f6837)

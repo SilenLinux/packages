@@ -2,12 +2,12 @@
 # Source verification: official Adoptium release API
 name=jdk25
 version=25.0.5.1+2
-release=1
+release=2
 arch=x86_64
 description='jdk25 upstream package (preview)'
 license='GPL-2.0-only WITH Classpath-exception-2.0'
 upstream_url=https://adoptium.net/
-depends=(glibc libgcc libstdc++ ca-certificates zlib)
+depends=(glibc libgcc libstdc++ ca-certificates zlib alsa-lib libx11 libxext libxi libxrender libxtst)
 makedepends=()
 source=(https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz)
 sha256sums=(760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0)

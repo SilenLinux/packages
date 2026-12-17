@@ -1,11 +1,11 @@
 name=pkl
 version=0.33.1
-release=1
+release=2
 arch=x86_64
 description='Evaluate and generate configuration written in Pkl'
 license=Apache-2.0
 upstream_url=https://github.com/apple/pkl
-depends=(glibc libgcc libstdc++ ca-certificates)
+depends=(glibc libgcc libstdc++ ca-certificates zlib)
 makedepends=()
 source=("https://github.com/apple/pkl/releases/download/0.33.1/pkl-linux-amd64")
 sha256sums=(acbca9bb4f31139d09e295d03c9fb25f77edf5a74af4e772b56b32dc6dc17c44)

@@ -1,6 +1,6 @@
 name=gvfs
 version=1.58.5
-release=1
+release=2
 arch=x86_64
 description="GIO virtual filesystems and trash support"
 license=LGPL-2.0-or-later
@@ -8,7 +8,7 @@ upstream_url="https://gitlab.gnome.org/GNOME/gvfs"
 
 source=("https://download.gnome.org/sources/$name/1.58/$name-$version.tar.xz")
 sha256sums=(be175df39c3ed48de7dce88c7ed72af7524dedc7119b1ff6bb2ac1566b912ce4)
-depends=(glibc gsettings-desktop-schemas)
+depends=(glibc gsettings-desktop-schemas glib)
 makedepends=(gcc meson ninja glib gettext pkg-config dbus systemd)
 
 build() {

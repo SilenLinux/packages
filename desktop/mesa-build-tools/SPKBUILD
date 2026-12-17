@@ -1,28 +1,79 @@
 name=mesa-build-tools
 version=26.3.2
-release=1
+release=2
 arch=x86_64
-description="Mesa shader build tools"
-license=MIT
+description="Mesa OpenCL shader compiler and SPIR-V binding generator"
+license="MIT AND Apache-2.0"
 upstream_url="https://mesa3d.org/"
 
-source=("https://archive.mesa3d.org/mesa-$version.tar.xz")
-sha256sums=(a517285df253e605b5f5cb3ed600c2b2d44540e32ce46aa118d244bec89b103d)
+spirv_tools=2026.5
+spirv_headers=fb1379425b16e58dcbdda7be0f8604a7f5cdce78
+source=(
+    "https://archive.mesa3d.org/mesa-$version.tar.xz"
+    "https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/refs/tags/v$spirv_tools"
+    "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/$spirv_headers"
+    "https://files.pythonhosted.org/packages/9e/38/bd5b78a920a64d708fe6bc8e0a2c075e1389d53bef8413725c63ba041535/mako-1.3.10.tar.gz"
+    "https://files.pythonhosted.org/packages/7e/99/7690b6d4034fffd95959cbe0c02de8deb3098cc577c67bb6a24fe5d7caa7/markupsafe-3.0.3.tar.gz"
+    "https://files.pythonhosted.org/packages/a1/d4/1fc4078c65507b51b96ca8f8c3ba19e6a61c8253c72794544580a7b6c24d/packaging-25.0.tar.gz"
+    "https://files.pythonhosted.org/packages/05/8e/961c0007c59b8dd7729d542c61a4d537767a59645b82a0b521206e1e25c2/pyyaml-6.0.3.tar.gz"
+)
+sha256sums=(
+    a517285df253e605b5f5cb3ed600c2b2d44540e32ce46aa118d244bec89b103d
+    ae39751afefb074ada047871beae5dce488d5f0c1c8144e778e0518db5fc8fca
+    392a1bdee677e72186fa1bebca50231bc66a3c266ea3288a8aec5f2ff61e0074
+    99579a6f39583fa7e5630a28c3c1f440e4e97a414b80372649c0ce338da2ea28
+    722695808f4b6457b320fdc131280796bdceb04ab50fe1795cd540799ebe1698
+    d443872c98d677bf60f6a1f2f8c1cb748e8fe762d2bf9d3148b5599295b0fc4f
+    d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f
+)
 depends=(clang glibc libclc libgcc libstdc++ llvm llvm-spirv)
-makedepends=(bison flex gcc meson ninja pkg-config python python-mako spirv-headers spirv-tools zlib)
+makedepends=(bison cmake flex gcc meson ninja pkg-config python zlib)
 
 build() {
+    local headers="$srcdir/SPIRV-Headers-$spirv_headers"
+    local tools="$srcdir/SPIRV-Tools-$spirv_tools"
+    local spirv="$builddir/spirv-install"
+    local parallel="${JOBS:-2}"
+
+    export PYTHONPATH="$srcdir/mako-1.3.10:$srcdir/markupsafe-3.0.3/src:$srcdir/packaging-25.0/src:$srcdir/pyyaml-6.0.3/lib"
+    cmake -G Ninja -S "$tools" -B "$builddir/spirv-build" \
+        -DCMAKE_BUILD_TYPE=Release -DSPIRV-Headers_SOURCE_DIR="$headers" \
+        -DSPIRV_SKIP_TESTS=ON -DSPIRV_SKIP_EXECUTABLES=ON -DSPIRV_TOOLS_BUILD_STATIC=ON
+    cmake --build "$builddir/spirv-build" --parallel "$parallel" \
+        --target SPIRV-Tools-static SPIRV-Tools-link SPIRV-Tools-opt
+
+    install -d "$spirv/include" "$spirv/lib/pkgconfig"
+    cp -a "$tools/include/spirv-tools" "$headers/include/spirv" "$spirv/include/"
+    install -m644 "$builddir/spirv-build/source/libSPIRV-Tools.a" \
+        "$builddir/spirv-build/source/link/libSPIRV-Tools-link.a" \
+        "$builddir/spirv-build/source/opt/libSPIRV-Tools-opt.a" "$spirv/lib/"
+    cat > "$spirv/lib/pkgconfig/SPIRV-Tools.pc" <<PC
+Name: SPIRV-Tools
+Description: Khronos SPIR-V tools
+Version: $spirv_tools
+Libs: -L$spirv/lib -lSPIRV-Tools-link -lSPIRV-Tools-opt -lSPIRV-Tools
+Cflags: -I$spirv/include
+PC
+
+    export PKG_CONFIG_PATH="$spirv/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    # Match the LLVM build's RTTI configuration and versioned SDK prefix.
+    export CMAKE_PREFIX_PATH="/usr/lib/llvm-23${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
     meson setup "$builddir/mesa-build-tools" "$srcdir/mesa-$version" \
         --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
         -Dauto_features=disabled -Dplatforms= -Dgallium-drivers= -Dvulkan-drivers= \
         -Degl=disabled -Dgbm=disabled -Dglvnd=disabled -Dglx=disabled -Dopengl=false \
-        -Dllvm=enabled -Dshared-llvm=enabled -Dspirv-tools=enabled -Dmesa-clc=enabled -Dinstall-mesa-clc=true
-    meson compile -C "$builddir/mesa-build-tools" -j "${JOBS:-2}" mesa_clc vtn_bindgen2
+        -Dcpp_rtti=false -Dllvm=enabled -Dshared-llvm=enabled -Dspirv-tools=enabled \
+        -Dmesa-clc=enabled -Dinstall-mesa-clc=true
+    meson compile -C "$builddir/mesa-build-tools" -j "$parallel" mesa_clc vtn_bindgen2
 }
 
 package() {
+    local tool license_dir="$pkgdir/usr/share/licenses/$name"
     for tool in compiler/clc/mesa_clc compiler/spirv/vtn_bindgen2; do
         install -Dm755 "$builddir/mesa-build-tools/src/$tool" "$pkgdir/usr/bin/${tool##*/}"
     done
-    install -Dm644 "$srcdir/mesa-$version/docs/license.rst" "$pkgdir/usr/share/licenses/$name/license.rst"
+    install -d "$license_dir"
+    cp -a "$srcdir/mesa-$version/LICENSES/." "$license_dir/"
+    install -m644 "$srcdir/SPIRV-Tools-$spirv_tools/LICENSE" "$license_dir/SPIRV-Tools.txt"
+    install -m644 "$srcdir/SPIRV-Headers-$spirv_headers/LICENSE" "$license_dir/SPIRV-Headers.txt"
 }

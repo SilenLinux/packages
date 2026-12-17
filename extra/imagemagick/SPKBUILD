@@ -2,12 +2,12 @@
 # Source verification: Homebrew formula stable upstream URL and checksum (third-party cross-check)
 name=imagemagick
 version=7.1.2-38
-release=1
+release=2
 arch=x86_64
 description='imagemagick upstream package (preview)'
 license=ImageMagick
 upstream_url=https://imagemagick.org
-depends=(glibc libgcc libstdc++ libpng zlib libbz2 xz libxml2 freetype fontconfig)
+depends=(glibc libgcc libstdc++ libpng zlib libbz2 xz libxml2 freetype fontconfig cairo glib harfbuzz pango zstd)
 makedepends=(gcc make pkgconf)
 source=(https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-38/ImageMagick-7.1.2-38.tar.xz)
 sha256sums=(5e0a1e8bee1cf891e543e79c14e2f5debd44a40fe6badf6ae4471fdb20581038)

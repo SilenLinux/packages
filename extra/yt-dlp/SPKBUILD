@@ -2,12 +2,12 @@
 # Source verification: GitHub release asset digest or upstream checksum
 name=yt-dlp
 version=2026.12.12
-release=1
+release=2
 arch=x86_64
 description='yt-dlp upstream package (preview)'
 license=Unlicense
 upstream_url=https://github.com/yt-dlp/yt-dlp
-depends=(glibc libgcc libstdc++ ca-certificates)
+depends=(glibc libgcc libstdc++ ca-certificates zlib)
 makedepends=(curl python)
 # SPK's source extractor only accepts tar archives. Verify the non-tar input in build().
 source=()

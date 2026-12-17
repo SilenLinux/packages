@@ -1,11 +1,11 @@
 name=nasm
 version=3.02
-release=1
+release=2
 arch=x86_64
 description="Netwide Assembler and x86 disassembler"
 license=BSD-2-Clause
 upstream_url=https://www.nasm.us/
-depends=(glibc)
+depends=(glibc zlib)
 makedepends=(gcc make)
 source=("https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.xz")
 sha256sums=(87336eba53b4acfe917424ab5d500d2b0054d9f5148d35c2273ccf2cfb712f0d)

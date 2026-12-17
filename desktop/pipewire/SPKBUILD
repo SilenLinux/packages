@@ -1,12 +1,12 @@
 name=pipewire
 version=1.6.12
-release=2
+release=3
 arch=x86_64
 description="Multimedia server with ALSA and PulseAudio support"
 license="MIT AND LGPL-2.1-or-later"
 upstream_url="https://pipewire.org/"
 
-depends=(glibc alsa-lib dbus libsndfile systemd)
+depends=(glibc alsa-lib dbus libsndfile systemd glib)
 makedepends=(gcc meson ninja pkgconf python)
 
 source=("https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/${version}/pipewire-${version}.tar.bz2")

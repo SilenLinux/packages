@@ -1,11 +1,11 @@
 name=libei
 version=1.6.0
-release=2
+release=3
 arch=x86_64
 description="Client and server libraries for Wayland input emulation"
 license=MIT
 upstream_url="https://gitlab.freedesktop.org/libinput/libei"
-depends=(glibc systemd)
+depends=(glibc systemd libevdev libxkbcommon)
 makedepends=(gcc meson ninja pkg-config python python-jinja2)
 
 source=("$upstream_url/-/archive/$version/$name-$version.tar.bz2")

@@ -1,6 +1,6 @@
 name=cosmic-files
 version=1.12.0
-release=1
+release=2
 arch=x86_64
 description="COSMIC desktop component cosmic-files"
 license=GPL-3.0-only
@@ -9,7 +9,7 @@ upstream_url="https://github.com/pop-os/cosmic-files"
 _revision=f120c0cc6f994b577e88943f7cd98dd561561400
 source=("https://codeload.github.com/pop-os/$name/tar.gz/${_revision}")
 sha256sums=(ae449010e868c9fdb35b1baaaf7e736c04f82b0141323709c7833f7f810a076a)
-depends=(glibc libgcc libxkbcommon)
+depends=(glibc libgcc libxkbcommon glib)
 makedepends=(gcc just pkg-config rust)
 
 build() {
