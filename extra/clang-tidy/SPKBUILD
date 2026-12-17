@@ -1,0 +1,28 @@
+name=clang-tidy
+version=23.1.8
+release=3
+arch=x86_64
+description="Clang C and C++ lint and static analysis tool"
+license="Apache-2.0 WITH LLVM-exception"
+upstream_url=https://clang.llvm.org/extra/clang-tidy/
+depends=(clang glibc libgcc libstdc++ zlib)
+makedepends=(zstd)
+_archive="LLVM-$version-Linux-X64.tar.zst"
+source=("https://github.com/llvm/llvm-project/releases/download/llvmorg-$version/$_archive")
+sha256sums=(d14d3b1a4aa77813d489e79ea27c9dd8f9d560f6be416ece307dffaf8e3a4c0b)
+noextract=("$_archive")
+
+build() {
+    zstd --memory=1024MB -dc "$srcdir/$_archive" | tar -xf - -C "$builddir" "LLVM-$version-Linux-X64/bin/clang-tidy"
+}
+
+package() {
+    install -Dm755 "$builddir/LLVM-$version-Linux-X64/bin/clang-tidy" "$pkgdir/usr/lib/llvm-23/bin/clang-tidy"
+    install -d "$pkgdir/usr/bin" "$pkgdir/usr/share/licenses/$name"
+    cat > "$pkgdir/usr/bin/clang-tidy" <<'SH'
+#!/bin/sh
+exec /usr/lib/llvm-23/bin/clang-tidy --extra-arg-before=--target=x86_64-silen-linux-gnu "$@"
+SH
+    chmod 755 "$pkgdir/usr/bin/clang-tidy"
+    ln -s ../llvm/LICENSE.TXT "$pkgdir/usr/share/licenses/$name/LICENSE.TXT"
+}
