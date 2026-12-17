@@ -1,0 +1,25 @@
+name=perl
+version=5.44.0
+release=1
+arch=x86_64
+description="Perl language, core modules and development tools"
+license="Artistic-1.0-Perl OR GPL-1.0-or-later"
+upstream_url=https://www.perl.org/
+depends=(glibc libxcrypt)
+makedepends=(gcc make)
+source=("https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz")
+sha256sums=(505cf43912e9480495c344c70260452e32aa2a73c546a026b3f100053b23ce91)
+
+build() {
+    cd "$srcdir/perl-$version"
+    sh Configure -des -Dprefix=/usr -Duseshrplib -Dusethreads \
+        -Dman1dir=/usr/share/man/man1 -Dman3dir=/usr/share/man/man3
+    make -j2
+}
+
+package() {
+    cd "$srcdir/perl-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 Artistic "$pkgdir/usr/share/licenses/$name/Artistic"
+    install -Dm644 Copying "$pkgdir/usr/share/licenses/$name/Copying"
+}
