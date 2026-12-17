@@ -73,7 +73,7 @@ package() {
         install -Dm755 "$builddir/mesa-build-tools/src/$tool" "$pkgdir/usr/bin/${tool##*/}"
     done
     install -d "$license_dir"
-    cp -a "$srcdir/mesa-$version/LICENSES/." "$license_dir/"
+    cp -a "$srcdir/mesa-$version/licenses/." "$license_dir/"
     install -m644 "$srcdir/SPIRV-Tools-$spirv_tools/LICENSE" "$license_dir/SPIRV-Tools.txt"
     install -m644 "$srcdir/SPIRV-Headers-$spirv_headers/LICENSE" "$license_dir/SPIRV-Headers.txt"
 }
