@@ -1,6 +1,6 @@
 name=raylib
 version=6.2
-release=1
+release=4
 arch=x86_64
 description="Raylib game programming library and development headers"
 license=Zlib
@@ -9,6 +9,7 @@ depends=(glibc libx11 libglvnd alsa-lib)
 makedepends=()
 source=("https://github.com/raysan5/raylib/releases/download/6.2/raylib-6.2_linux_amd64.tar.gz")
 sha256sums=(586bbc32f3596d439382b1c5dbc6c1c573eb7e1d00fe92be7d4deb116883720d)
+local_source=src
 
 build() {
     :
@@ -16,8 +17,12 @@ build() {
 
 package() {
     cd "$srcdir/raylib-${version}_linux_amd64"
-    install -d "$pkgdir/usr/include" "$pkgdir/usr/lib"
+    install -d "$pkgdir/usr/include" "$pkgdir/usr/lib/pkgconfig" "$pkgdir/usr/lib/cmake/raylib"
     install -m644 include/*.h "$pkgdir/usr/include/"
     cp -a lib/libraylib.so* "$pkgdir/usr/lib/"
+    install -Dm644 "$srcdir/raylib.pc" "$pkgdir/usr/lib/pkgconfig/raylib.pc"
+    for f in RaylibConfig.cmake RaylibConfigVersion.cmake raylib-config.cmake raylib-config-version.cmake; do
+        install -Dm644 "$srcdir/$f" "$pkgdir/usr/lib/cmake/raylib/$f"
+    done
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
 }

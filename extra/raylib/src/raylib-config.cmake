@@ -1,0 +1,16 @@
+get_filename_component(_raylib_prefix "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+if(NOT TARGET raylib)
+    add_library(raylib SHARED IMPORTED)
+    set_target_properties(raylib PROPERTIES
+        IMPORTED_LOCATION "${_raylib_prefix}/lib/libraylib.so"
+        INTERFACE_INCLUDE_DIRECTORIES "${_raylib_prefix}/include")
+endif()
+if(NOT TARGET Raylib::Raylib)
+    add_library(Raylib::Raylib INTERFACE IMPORTED)
+    set_target_properties(Raylib::Raylib PROPERTIES INTERFACE_LINK_LIBRARIES raylib)
+endif()
+set(raylib_FOUND TRUE)
+set(RAYLIB_FOUND TRUE)
+set(RAYLIB_INCLUDE_DIRS "${_raylib_prefix}/include")
+set(RAYLIB_LIBRARIES raylib)
+set(RAYLIB_VERSION "6.2")

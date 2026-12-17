@@ -1,0 +1,27 @@
+name=clang
+version=23.1.8
+release=2
+arch=x86_64
+description="Clang C and C++ compiler, formatter and LLD linkers"
+license="Apache-2.0 WITH LLVM-exception"
+upstream_url=https://clang.llvm.org/
+depends=(llvm gcc)
+makedepends=()
+
+build() {
+    :
+}
+
+package() {
+    install -d "$pkgdir/usr/bin" "$pkgdir/usr/lib/llvm-23/bin" "$pkgdir/usr/share/licenses/$name"
+    local command
+    for command in clang clang++ clang-cl clang-cpp clang-format lld ld.lld ld64.lld lld-link wasm-ld; do
+        test -x "/usr/lib/llvm-23/bin/$command"
+        ln -s "../lib/llvm-23/bin/$command" "$pkgdir/usr/bin/$command"
+    done
+    printf '%s\n' '--target=x86_64-silen-linux-gnu' > "$pkgdir/usr/lib/llvm-23/bin/clang.cfg"
+    for command in clang++ clang-cl clang-cpp; do
+        ln -s clang.cfg "$pkgdir/usr/lib/llvm-23/bin/$command.cfg"
+    done
+    ln -s ../llvm/LICENSE.TXT "$pkgdir/usr/share/licenses/$name/LICENSE.TXT"
+}

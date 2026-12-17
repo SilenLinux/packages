@@ -1,0 +1,11 @@
+prefix=/usr
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: raylib
+Description: Simple and easy-to-use game programming library
+URL: https://www.raylib.com/
+Version: 6.2
+Libs: -L${libdir} -lraylib
+Cflags: -I${includedir}
