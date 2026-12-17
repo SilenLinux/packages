@@ -1,0 +1,40 @@
+name=spk
+version=0.1.1
+release=1
+arch=x86_64
+description="Silen package manager and updater for existing installations"
+license="LicenseRef-Silen AND LicenseRef-SPK-Go-Dependencies"
+upstream_url="https://github.com/SilenLinux/spk"
+
+revision=b5d673c0d15d68c306dc7963fe8da96ed572ba50
+source=(
+    "https://codeload.github.com/SilenLinux/spk/tar.gz/$revision"
+    "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.20.3.zip"
+    "https://proxy.golang.org/github.com/pelletier/go-toml/v2/@v/v2.2.4.zip"
+)
+sha256sums=(
+    8187aa8e9ac738a1561c45439990dd51b4f139c3aa22ed6cae3b49adb3994254
+    1eb710a814c44bf21332a512a19f496fb5c489ca8eb72244bb9c49f80900848f
+    82162be7b85077f3be49bfe0f1e01f308b9c9554c72a980a22a34432f94885f0
+)
+depends=()
+makedepends=(go)
+
+build() {
+    cd "$srcdir/spk-$revision"
+    go mod edit \
+        -replace "github.com/klauspost/compress=$srcdir/github.com/klauspost/compress@v1.20.3" \
+        -replace "github.com/pelletier/go-toml/v2=$srcdir/github.com/pelletier/go-toml/v2@v2.2.4"
+    GOPROXY=off GOTOOLCHAIN=local CGO_ENABLED=0 \
+        go build -mod=mod -buildvcs=false -trimpath -o "$builddir/spk" .
+}
+
+package() {
+    local licenses="$pkgdir/usr/share/licenses/spk"
+    install -Dm755 "$builddir/spk" "$pkgdir/usr/libexec/spk/spk"
+    install -d "$pkgdir/usr/bin" "$licenses"
+    ln -s ../libexec/spk/spk "$pkgdir/usr/bin/spk-next"
+    install -m644 "$srcdir/github.com/klauspost/compress@v1.20.3/LICENSE" "$licenses/klauspost-compress.txt"
+    install -m644 "$srcdir/github.com/pelletier/go-toml/v2@v2.2.4/LICENSE" "$licenses/go-toml.txt"
+    printf 'Silen SPK source %s\n%s\n' "$revision" "$upstream_url" > "$licenses/SOURCE.txt"
+}
