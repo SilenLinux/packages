@@ -1,0 +1,23 @@
+name=mc
+version=4.8.33
+release=2
+arch=x86_64
+description="GNU Midnight Commander terminal file manager"
+license="GPL-3.0-or-later"
+upstream_url=https://midnight-commander.org/
+depends=(glibc glib ncurses e2fsprogs perl)
+makedepends=(gcc make ncurses-devel perl pkgconf)
+source=("https://ftp.osuosl.org/pub/midnightcommander/mc-$version.tar.xz")
+sha256sums=(cae149d42f844e5185d8c81d7db3913a8fa214c65f852200a9d896b468af164c)
+
+build() {
+    cd "$srcdir/mc-$version"
+    ./configure --prefix=/usr --sysconfdir=/etc --with-screen=ncurses --without-gpm-mouse --without-x --disable-nls
+    make -j2
+}
+
+package() {
+    cd "$srcdir/mc-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

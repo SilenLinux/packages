@@ -1,0 +1,23 @@
+name=sdl2
+version=2.32.76
+release=1
+arch=x86_64
+description="SDL 2 runtime and development SDK backed by SDL 3"
+license=Zlib
+upstream_url=https://github.com/libsdl-org/sdl2-compat
+depends=(glibc sdl3)
+makedepends=(cmake gcc ninja)
+source=("https://github.com/libsdl-org/sdl2-compat/releases/download/release-$version/sdl2-compat-$version.tar.gz")
+sha256sums=(36494b2094f0db24abdc8881c00ac584dc2e2b610d32cb2ffcd6aeac61eea936)
+
+build() {
+    cmake -S "$srcdir/sdl2-compat-$version" -B "$builddir/sdl2" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib -DSDL2COMPAT_TESTS=OFF
+    cmake --build "$builddir/sdl2" --parallel 2
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/sdl2"
+    install -Dm644 "$srcdir/sdl2-compat-$version/LICENSE.txt" "$pkgdir/usr/share/licenses/$name/LICENSE.txt"
+}

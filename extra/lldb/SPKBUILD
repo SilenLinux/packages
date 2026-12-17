@@ -1,0 +1,32 @@
+name=lldb
+version=23.1.8
+release=2
+arch=x86_64
+description="LLVM native debugger and debug adapter"
+license="Apache-2.0 WITH LLVM-exception"
+upstream_url=https://lldb.llvm.org/
+depends=(glibc libgcc libstdc++ ncurses-compat python xz zlib)
+makedepends=(zstd)
+_archive="LLVM-$version-Linux-X64.tar.zst"
+source=("https://github.com/llvm/llvm-project/releases/download/llvmorg-$version/$_archive")
+sha256sums=(d14d3b1a4aa77813d489e79ea27c9dd8f9d560f6be416ece307dffaf8e3a4c0b)
+noextract=("$_archive")
+local_source=src
+
+build() {
+    local prefix="LLVM-$version-Linux-X64"
+    zstd --memory=1024MB -dc "$srcdir/$_archive" | tar -xf - -C "$builddir" --wildcards \
+        "$prefix/bin/lldb" "$prefix/bin/lldb-server" "$prefix/bin/lldb-dap" "$prefix/bin/lldb-argdumper" \
+        "$prefix/lib/liblldb.so*" "$prefix/lib/python3.14/site-packages/lldb/*"
+}
+
+package() {
+    local directory="$builddir/LLVM-$version-Linux-X64"
+    install -d "$pkgdir/usr/lib/lldb" "$pkgdir/usr/bin"
+    cp -a "$directory/bin" "$directory/lib" "$pkgdir/usr/lib/lldb/"
+    ln -s ../../python/lib/libpython3.14.so.1.0 "$pkgdir/usr/lib/lldb/lib/libpython3.14.so.1.0"
+    for tool in lldb lldb-server lldb-dap; do
+        ln -s "../lib/lldb/bin/$tool" "$pkgdir/usr/bin/$tool"
+    done
+    install -Dm644 "$srcdir/LICENSE.TXT" "$pkgdir/usr/share/licenses/$name/LICENSE.TXT"
+}
