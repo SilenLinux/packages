@@ -1,5 +1,5 @@
-10405f352877b50aa2f04eb1c9e3206e5186cac3a513dd0dcb1187c1684117f2fc688d5eba167dcaea1b5c68bafb2010a0021970fbfb0dd18b851b4fac437307
-SPK2 testing 20
+19aaba309fae64b937e093b1827fcebdc5302b7481059881638e21601ca6c0011a3f360e183293e60582d9ead8fb914b91bb055650cfb1bdd95abf4bb06c3c0c
+SPK2 testing 21
 name="7zip"
 version="26.06"
 release="1"
@@ -2747,12 +2747,12 @@ url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.1
 
 name="npm"
 version="26.15.0"
-release="1"
+release="2"
 arch="x86_64"
 depends="nodejs"
-filename="npm-26.15.0-1-x86_64.spk"
-sha256="f0b1e8e3914611f12ba62508766f02fb7925c26f9bf7d70405f391994b56b473"
-url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.18.1/npm-26.15.0-1-x86_64.spk"
+filename="npm-26.15.0-2-x86_64.spk"
+sha256="b09f7e953086f63f5e68d9b19bc9e5a22ba33f376e1ad255d2bea26e2f814665"
+url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.18.3/npm-26.15.0-2-x86_64.spk"
 
 name="npth"
 version="1.8"
@@ -2936,12 +2936,12 @@ url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.1
 
 name="pip"
 version="3.14.11"
-release="1"
+release="2"
 arch="x86_64"
 depends="python"
-filename="pip-3.14.11-1-x86_64.spk"
-sha256="f560cb068da9e38119dfbddee0e09890003b381e0d2d8fe3b80532de9b3c9121"
-url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.18.1/pip-3.14.11-1-x86_64.spk"
+filename="pip-3.14.11-2-x86_64.spk"
+sha256="06cee0fc69da8f79e5be136a254cd2738961bd7bc60d24b94506248bcb75f269"
+url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.18.3/pip-3.14.11-2-x86_64.spk"
 
 name="pipewire"
 version="1.6.12"
