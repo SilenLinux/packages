@@ -1,0 +1,22 @@
+name=luajit
+version=2.1.1795877850
+release=1
+arch=x86_64
+description="Just-in-time compiler for Lua 5.1"
+license=MIT
+upstream_url="https://luajit.org/"
+
+depends=(glibc libgcc)
+makedepends=(gcc make)
+
+source=("https://github.com/LuaJIT/LuaJIT/archive/b82d612fe6d4d9901e63cb9fb9d7ddd201b03180.tar.gz")
+sha256sums=(f3d3ac2702e8fac5e7db30d8ac8092e5180113f769d6f5ae0ac88d1f79c2ae9e)
+
+build() {
+    make -C "$srcdir/LuaJIT-b82d612fe6d4d9901e63cb9fb9d7ddd201b03180" -j"${JOBS:-2}" PREFIX=/usr
+}
+
+package() {
+    make -C "$srcdir/LuaJIT-b82d612fe6d4d9901e63cb9fb9d7ddd201b03180" install PREFIX=/usr DESTDIR="$pkgdir"
+    install -Dm644 "$srcdir/LuaJIT-b82d612fe6d4d9901e63cb9fb9d7ddd201b03180/COPYRIGHT" "$pkgdir/usr/share/licenses/luajit/COPYRIGHT"
+}

@@ -1,0 +1,51 @@
+name=cava
+version=1.0.0
+release=1
+arch=x86_64
+description="Console audio visualizer for ALSA"
+license="MIT AND GPL-2.0-or-later"
+upstream_url="https://github.com/karlstav/cava"
+
+depends=(glibc ncurses alsa-lib)
+makedepends=(gcc binutils make)
+
+source=(
+    "https://github.com/karlstav/cava/releases/download/1.0.0/cava-1.0.0.tar.gz"
+    "https://fftw.org/fftw-3.3.10.tar.gz"
+    "https://github.com/ndevilla/iniparser/archive/refs/tags/v4.3.2.tar.gz"
+)
+sha256sums=(
+    603c6af87a4bd100a171dad1c657364b914d172eca1a27a6f18a71ea586056cc
+    56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467
+    e9eb6be555c30fbef87e5a07333fcff6ef8c5bbbdc5710321bbad7ebae0612a7
+)
+
+build() {
+    cd "$srcdir/fftw-3.3.10"
+    ./configure --prefix="$builddir/fftw" --disable-shared --enable-static --disable-fortran --disable-doc
+    make -j"${JOBS:-2}"
+    make install
+    mkdir -p "$builddir/deps/include/iniparser" "$builddir/deps/lib"
+    cp "$srcdir/iniparser-4.3.2/src/iniparser.h" "$srcdir/iniparser-4.3.2/src/dictionary.h" "$builddir/deps/include/iniparser/"
+    sed -e 's/@PROJECT_VERSION_MAJOR@/4/' -e 's/@PROJECT_VERSION_MINOR@/3/' -e 's/@PROJECT_VERSION_PATCH@/2/' \
+        "$srcdir/iniparser-4.3.2/cmake/version.h.in" > "$builddir/deps/include/version.h"
+    gcc -O2 -fPIC -I"$srcdir/iniparser-4.3.2/src" -I"$builddir/deps/include" -c "$srcdir/iniparser-4.3.2/src/iniparser.c" -o "$builddir/deps/iniparser.o"
+    gcc -O2 -fPIC -I"$srcdir/iniparser-4.3.2/src" -I"$builddir/deps/include" -c "$srcdir/iniparser-4.3.2/src/dictionary.c" -o "$builddir/deps/dictionary.o"
+    ar rcs "$builddir/deps/lib/libiniparser.a" "$builddir/deps/iniparser.o" "$builddir/deps/dictionary.o"
+    cd "$srcdir/cava-${version}"
+    ./configure --prefix=/usr --mandir=/usr/share/man \
+        --disable-input-pulse --disable-input-pipewire --disable-input-jack \
+        --disable-input-portaudio --disable-input-sndio --disable-input-oss \
+        --disable-input-coreaudio --disable-input-coreaudio-tap \
+        CPPFLAGS="-I$builddir/fftw/include -I$builddir/deps/include/iniparser -I$builddir/deps/include" \
+        LDFLAGS="-L$builddir/fftw/lib -L$builddir/deps/lib"
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/cava-${version}"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/cava/LICENSE"
+    install -Dm644 "$srcdir/fftw-3.3.10/COPYING" "$pkgdir/usr/share/licenses/cava/FFTW-COPYING"
+    install -Dm644 "$srcdir/iniparser-4.3.2/LICENSE" "$pkgdir/usr/share/licenses/cava/INIPARSER-LICENSE"
+}

@@ -1,0 +1,13 @@
+name=npm
+version=26.15.0
+release=2
+arch=x86_64
+description="Meta package for npm bundled with Node.js 26.15.0"
+license="MIT"
+upstream_url="https://nodejs.org/"
+
+depends=(nodejs)
+makedepends=()
+
+build() { :; }
+package() { :; }

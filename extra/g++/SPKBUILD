@@ -1,0 +1,13 @@
+name=g++
+version=16.2.0
+release=1
+arch=x86_64
+description="Meta package for the GNU C++ compiler provided by gcc"
+license="GPL-3.0-or-later WITH GCC-exception-3.1"
+upstream_url="https://gcc.gnu.org/"
+
+depends=(gcc)
+makedepends=()
+
+build() { :; }
+package() { :; }

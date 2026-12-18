@@ -1,0 +1,27 @@
+name=tcl
+version=8.6.19
+release=1
+arch=x86_64
+description="Tool Command Language interpreter and library"
+license="TCL"
+upstream_url="https://www.tcl-lang.org/"
+
+depends=(glibc zlib)
+makedepends=(gcc make)
+
+source=("https://prdownloads.sourceforge.net/tcl/tcl${version}-src.tar.gz")
+sha256sums=(667c2d3302c90d9d8c7285a3de744ee8ad97e725b959b4049a0f45a1d7a65238)
+
+build() {
+    cd "$srcdir/tcl${version}/unix"
+    ./configure --prefix=/usr --mandir=/usr/share/man
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/tcl${version}/unix"
+    make install DESTDIR="$pkgdir"
+    ln -s tclsh8.6 "$pkgdir/usr/bin/tclsh"
+    rm -f "$pkgdir/usr/share/man/man3/Thread.3"
+    install -Dm644 "$srcdir/tcl${version}/license.terms" "$pkgdir/usr/share/licenses/tcl/license.terms"
+}

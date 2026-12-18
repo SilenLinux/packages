@@ -1,0 +1,13 @@
+name=cargo
+version=1.100.1
+release=1
+arch=x86_64
+description="Meta package for Cargo bundled with Rust"
+license="Apache-2.0 OR MIT"
+upstream_url="https://rust-lang.org/"
+
+depends=(rust)
+makedepends=()
+
+build() { :; }
+package() { :; }

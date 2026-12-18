@@ -1,0 +1,13 @@
+name=pip
+version=3.14.11
+release=2
+arch=x86_64
+description="Meta package for pip bundled with Python 3.14.11"
+license="Python-2.0 AND MIT"
+upstream_url="https://github.com/astral-sh/python-build-standalone"
+
+depends=(python)
+makedepends=()
+
+build() { :; }
+package() { :; }
