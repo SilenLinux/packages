@@ -1,11 +1,11 @@
 name=libxau
 version=1.0.12
-release=1
+release=2
 arch=x86_64
 description="X11 authorization library"
 license="MIT"
 upstream_url="https://www.x.org/"
-depends=(glibc)
+depends=(glibc xorgproto)
 makedepends=(gcc make pkgconf xorgproto)
 source=("https://www.x.org/releases/individual/lib/libXau-1.0.12.tar.xz")
 sha256sums=(74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb)
@@ -15,8 +15,10 @@ build() {
     ./configure --prefix=/usr --libdir=/usr/lib --disable-static
     make -j"${JOBS:-2}"
 }
+
 package() {
     cd "$srcdir/libXau-$version"
     make DESTDIR="$pkgdir" install
     rm -f "$pkgdir/usr/share/info/dir"
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/libxau/COPYING"
 }

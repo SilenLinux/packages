@@ -1,0 +1,36 @@
+name=libx11
+version=1.8.14
+release=2
+arch=x86_64
+description="X11 client library"
+license="MIT"
+upstream_url="https://www.x.org/"
+depends=(glibc libxcb)
+makedepends=(gcc make pkgconf xorgproto libxcb)
+source=(
+    "https://www.x.org/releases/individual/lib/libX11-1.8.14.tar.xz"
+    "https://www.x.org/releases/individual/lib/xtrans-1.6.0.tar.xz"
+)
+sha256sums=(
+    bbc78c46217174655c2b32b138ad119f3ac15f50808b4d0b3a2677a4b1afc950
+    faafea166bf2451a173d9d593352940ec6404145c5d1da5c213423ce4d359e92
+)
+
+build() {
+    cd "$srcdir/xtrans-1.6.0"
+    ./configure --prefix="$builddir/xtrans" --libdir="$builddir/xtrans/lib"
+    make -j"${JOBS:-2}"
+    make install
+
+    export PKG_CONFIG_PATH="$builddir/xtrans/lib/pkgconfig:$builddir/xtrans/share/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    export CPPFLAGS="-I$builddir/xtrans/include${CPPFLAGS:+ $CPPFLAGS}"
+    cd "$srcdir/libX11-1.8.14"
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static --without-xmlto
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/libX11-1.8.14"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/libx11/COPYING"
+}

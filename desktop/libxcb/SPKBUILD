@@ -1,0 +1,35 @@
+name=libxcb
+version=1.17.0
+release=2
+arch=x86_64
+description="X-protocol C binding library"
+license="MIT"
+upstream_url="https://xcb.freedesktop.org/"
+depends=(glibc libxau libxdmcp)
+makedepends=(gcc make pkgconf python xorgproto libxau)
+source=(
+    "https://www.x.org/releases/individual/lib/libxcb-1.17.0.tar.xz"
+    "https://www.x.org/releases/individual/proto/xcb-proto-1.17.0.tar.xz"
+)
+sha256sums=(
+    599ebf9996710fea71622e6e184f3a8ad5b43d0e5fa8c4e407123c88a59a6d55
+    2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c
+)
+
+build() {
+    cd "$srcdir/xcb-proto-1.17.0"
+    ./configure --prefix="$builddir/xcb-proto"
+    make -j"${JOBS:-2}"
+    make install
+
+    export PKG_CONFIG_PATH="$builddir/xcb-proto/lib/pkgconfig:$builddir/xcb-proto/share/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    cd "$srcdir/libxcb-1.17.0"
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/libxcb-1.17.0"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/libxcb/COPYING"
+}
