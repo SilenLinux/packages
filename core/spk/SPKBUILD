@@ -1,19 +1,19 @@
 name=spk
-version=0.2.0
+version=0.2.1
 release=1
 arch=x86_64
 description="Silen package manager and updater for existing installations"
 license="LicenseRef-Silen AND LicenseRef-SPK-Go-Dependencies"
 upstream_url="https://github.com/SilenLinux/spk"
 
-revision=70db9f5563d866454b22820633cab4dcb3d77858
+revision=e7c4c23962cec48adebc46b34cfe4dd924bd7f83
 source=(
     "https://codeload.github.com/SilenLinux/spk/tar.gz/$revision"
     "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.20.3.zip"
     "https://proxy.golang.org/github.com/pelletier/go-toml/v2/@v/v2.2.4.zip"
 )
 sha256sums=(
-    a975b7ced3fd5dd7056bfb662f280a0fcf75352555bc56dde9892d303fa83df7
+    1cede0589dc05882005880540b3e4ae2c89946e33bdd67eb60e216f0e48e09c7
     1eb710a814c44bf21332a512a19f496fb5c489ca8eb72244bb9c49f80900848f
     82162be7b85077f3be49bfe0f1e01f308b9c9554c72a980a22a34432f94885f0
 )
