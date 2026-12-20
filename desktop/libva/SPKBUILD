@@ -1,0 +1,26 @@
+name=libva
+version=2.24.1
+release=1
+arch=x86_64
+description="Video Acceleration API"
+license=MIT
+upstream_url="https://github.com/intel/libva"
+
+depends=(glibc libdrm wayland)
+makedepends=(gcc meson ninja pkg-config)
+
+source=("https://github.com/intel/libva/releases/download/${version}/libva-${version}.tar.bz2")
+sha256sums=(eec6050b52876f229bd35e9df17cd31a06785e18e6f7990c445b584628483d67)
+
+build() {
+    meson setup "$builddir/libva" "$srcdir/libva-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dwith_x11=no -Dwith_glx=no -Dwith_wayland=yes -Denable_docs=false
+    meson compile -C "$builddir/libva" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/libva" --no-rebuild
+    install -Dm644 "$srcdir/libva-$version/COPYING" \
+        "$pkgdir/usr/share/licenses/$name/COPYING"
+}

@@ -1,0 +1,52 @@
+name=quickshell
+version=0.3.2
+release=1
+arch=x86_64
+description="Qt and QML desktop shell toolkit"
+license="LGPL-3.0-only"
+upstream_url="https://github.com/outfoxxed/quickshell"
+
+depends=(glibc libgcc libstdc++ libglvnd libxkbcommon qt6-base qt6-declarative wayland libdrm)
+makedepends=(gcc cmake ninja pkgconf qt6-base qt6-declarative qt6-shadertools wayland wayland-protocols wayland-scanner libdrm cli11)
+
+source=("https://github.com/outfoxxed/quickshell/archive/refs/tags/v${version}.tar.gz")
+sha256sums=(946a27e2a276917a03c1079e5c60971af84ece73088c3661dee455d92eb420f7)
+
+build() {
+    # qsb -O runs spirv-opt. That tool is not packaged, and the shaders
+    # still compile without the extra optimization pass.
+    patch --batch --forward -p1 -d "$srcdir/quickshell-$version" \
+        < "$(dirname "${BASH_SOURCE[0]}")/no-spirv-opt.patch"
+    cmake -G Ninja -S "$srcdir/quickshell-$version" -B "$builddir/build" \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DCMAKE_INSTALL_RPATH=/usr/lib/qt6/lib \
+        -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=OFF \
+        -DCMAKE_MODULE_PATH="$(dirname "${BASH_SOURCE[0]}")" \
+        -DDISTRIBUTOR=Silen \
+        -DGIT_REVISION=4f508be500dea6e5732cc3d50382a0048b17e7b1 \
+        -DINSTALL_QML_PREFIX=lib/qt6/qml \
+        -DNO_PCH=ON \
+        -DUSE_JEMALLOC=OFF \
+        -DCRASH_HANDLER=OFF \
+        -DX11=OFF \
+        -DSCREENCOPY=OFF \
+        -DSERVICE_PIPEWIRE=OFF \
+        -DSERVICE_POLKIT=OFF \
+        -DSERVICE_PAM=OFF \
+        -DBUILD_TESTING=OFF
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    rm -f "$pkgdir/usr/bin/qs"
+    ln -s quickshell "$pkgdir/usr/bin/qs"
+    if [[ -d $pkgdir/usr/sbin ]]; then
+        echo "quickshell installed files under usr/sbin" >&2
+        exit 1
+    fi
+    install -Dm644 "$srcdir/quickshell-$version/LICENSE" \
+        "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

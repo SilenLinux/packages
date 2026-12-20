@@ -1,0 +1,43 @@
+name=krb5
+version=1.22.1
+release=2
+arch=x86_64
+description="Kerberos libraries"
+license=MIT
+upstream_url="https://web.mit.edu/kerberos/"
+
+depends=(glibc e2fsprogs)
+makedepends=(gcc make perl e2fsprogs gawk)
+
+source=("https://kerberos.org/dist/krb5/1.22/krb5-${version}.tar.gz")
+sha256sums=(1a8832b8cad923ebbf1394f67e2efcf41e3a49f460285a66e35adec8fa0053af)
+
+build() {
+    cd "$builddir"
+    # libss needs libcom_err, and the ss pkg-config Libs line does not say so.
+    # c23-strchr.patch is the krb5 1.22.3 fix for glibc C23 strchr().
+    patch --batch --forward -p1 -d "$srcdir/krb5-$version" \
+        < "$(dirname "${BASH_SOURCE[0]}")/c23-strchr.patch"
+    SS_LIB="-lss -lcom_err" \
+    LDFLAGS="${LDFLAGS:-} -Wl,-rpath-link,/usr/lib" \
+    "$srcdir/krb5-$version/src/configure" --prefix=/usr --libdir=/usr/lib \
+        --sysconfdir=/etc --localstatedir=/var \
+        --disable-static --disable-rpath --with-crypto-impl=builtin \
+        --with-system-et --with-system-ss --without-ldap --without-keyutils \
+        --disable-pkinit --with-spake-openssl=no --with-tls-impl=no
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" install
+    # Silen merges /usr/sbin into /usr/bin.
+    if [[ -d $pkgdir/usr/sbin ]]; then
+        mkdir -p "$pkgdir/usr/bin"
+        mv "$pkgdir/usr/sbin/"* "$pkgdir/usr/bin/"
+        rmdir "$pkgdir/usr/sbin"
+    fi
+    rm -f "$pkgdir/usr/lib/krb5/plugins/preauth/test.so"
+    chmod 755 "$pkgdir/usr/bin/ksu" 2>/dev/null || true
+    install -Dm644 "$srcdir/krb5-$version/NOTICE" \
+        "$pkgdir/usr/share/licenses/$name/NOTICE"
+}

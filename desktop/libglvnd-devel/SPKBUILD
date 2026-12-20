@@ -1,0 +1,30 @@
+name=libglvnd-devel
+version=1.7.0
+release=1
+arch=x86_64
+description="OpenGL and EGL headers for libglvnd"
+license=MIT
+upstream_url="https://gitlab.freedesktop.org/glvnd/libglvnd"
+
+depends=(libglvnd)
+makedepends=(gcc meson ninja pkg-config python)
+
+source=("https://github.com/NVIDIA/libglvnd/archive/refs/tags/v${version}.tar.gz")
+sha256sums=(073e7292788d4d3eeb45ea6c7bdcce9bfdb3b3eef8d7dbd47f2f30dce046ef98)
+
+build() {
+    meson setup "$builddir/libglvnd" "$srcdir/libglvnd-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dx11=disabled -Dglx=disabled -Degl=true -Dgles1=false -Dgles2=true
+    meson compile -C "$builddir/libglvnd" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/libglvnd" --no-rebuild
+    # Shared libraries belong to libglvnd. Keep headers, pkgconfig, and the
+    # unversioned linker symlinks (-lOpenGL, -lEGL, -lGLESv2).
+    find "$pkgdir/usr/lib" -type f \( -name '*.so' -o -name '*.so.*' -o -name '*.a' \) -delete
+    rm -rf "$pkgdir/usr/bin"
+    install -Dm644 "$srcdir/libglvnd-$version/README.md" \
+        "$pkgdir/usr/share/licenses/$name/README.md"
+}
