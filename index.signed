@@ -1,5 +1,5 @@
-59ef4264818757ec997f484c64017a120b64514cd7ad71c451b1ec6938016d528ca837b02e2cafa7d9cb214f9640111942c35f42c25ce68cd6fecf037f3ef40e
-SPK2 testing 24
+db1fb82d3f14456e388a3dafe2a3d6621807c7844efb43c153031bbc192898c3b9f4243849695784d3b15317073bb2f044ad7afefe159afcbd3b14922772af09
+SPK2 testing 25
 name="7zip"
 version="26.06"
 release="1"
@@ -1730,12 +1730,12 @@ url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.1
 
 name="krb5"
 version="1.22.1"
-release="1"
+release="2"
 arch="x86_64"
 depends="glibc e2fsprogs"
-filename="krb5-1.22.1-1-x86_64.spk"
-sha256="d22e8ba3ec4e2dfb0b8e694e2667757b813c724fcc11f45121400bcd7f3f4b13"
-url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.20.2/krb5-1.22.1-1-x86_64.spk"
+filename="krb5-1.22.1-2-x86_64.spk"
+sha256="a88b539a1abd18be037e4e6750c21bcd22bb506a26fa4f0e9abef3e0688f0f9c"
+url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.20.2/krb5-1.22.1-2-x86_64.spk"
 
 name="kubectl"
 version="1.37.4"
