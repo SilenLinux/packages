@@ -1,5 +1,5 @@
-a7097b71bdb1b52815b7088237d12d02d4abd47797fdb91b7e1d4c7dea8669acd4f09181c359962799b599b9fd6af6c84cd253f6095f79b88e97b81ed9bec903
-SPK2 testing 23
+59ef4264818757ec997f484c64017a120b64514cd7ad71c451b1ec6938016d528ca837b02e2cafa7d9cb214f9640111942c35f42c25ce68cd6fecf037f3ef40e
+SPK2 testing 24
 name="7zip"
 version="26.06"
 release="1"
@@ -215,6 +215,15 @@ depends=""
 filename="broot-1.63.0-1-x86_64.spk"
 sha256="b4415985dd538ca702a62fca6c98f7ccc2603eec2f3ca02ea85ca81040340c6b"
 url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.15.2/broot-1.63.0-1-x86_64.spk"
+
+name="brotli"
+version="1.1.0"
+release="1"
+arch="x86_64"
+depends="glibc"
+filename="brotli-1.1.0-1-x86_64.spk"
+sha256="7b77889d73314b805847ed7f4ea55460c7d6dd32492f36b7b017fc41eafe7d2d"
+url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.20.2/brotli-1.1.0-1-x86_64.spk"
 
 name="btop"
 version="1.4.8"
@@ -1719,6 +1728,15 @@ filename="kopia-0.23.1-1-x86_64.spk"
 sha256="b41eecd162406760e7b3788601fa23bd8b327e13aa9b5d556246e73c96478572"
 url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.17.1/kopia-0.23.1-1-x86_64.spk"
 
+name="krb5"
+version="1.22.1"
+release="1"
+arch="x86_64"
+depends="glibc e2fsprogs"
+filename="krb5-1.22.1-1-x86_64.spk"
+sha256="d22e8ba3ec4e2dfb0b8e694e2667757b813c724fcc11f45121400bcd7f3f4b13"
+url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.20.2/krb5-1.22.1-1-x86_64.spk"
+
 name="kubectl"
 version="1.37.4"
 release="1"
@@ -1997,6 +2015,15 @@ depends="glibc libx11 libxext"
 filename="libglvnd-1.7.0-1-x86_64.spk"
 sha256="80ac327c44361bf8691cdc0abaad9e3ed39a331bdeb45b87747ed5c2726f89b5"
 url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.12.2/libglvnd-1.7.0-1-x86_64.spk"
+
+name="libglvnd-devel"
+version="1.7.0"
+release="1"
+arch="x86_64"
+depends="libglvnd"
+filename="libglvnd-devel-1.7.0-1-x86_64.spk"
+sha256="540efc0da3372d9dfead6c1d957ef0efefbab5572a44378e1732105e4e353bec"
+url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.20.2/libglvnd-devel-1.7.0-1-x86_64.spk"
 
 name="libgpg-error"
 version="1.62"
@@ -3098,12 +3125,12 @@ url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.2
 
 name="qt6-base"
 version="6.12.1"
-release="1"
+release="2"
 arch="x86_64"
-depends="glibc libgcc libstdc++ glib zlib zstd dbus libx11 libxcb libglvnd fontconfig freetype libxkbcommon wayland libdrm mesa"
-filename="qt6-base-6.12.1-1-x86_64.spk"
-sha256="4e8eb86389ec06ffe88be150719db82a7c25435279a8658c8a1534124ea6af05"
-url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.20/qt6-base-6.12.1-1-x86_64.spk"
+depends="glibc libgcc libstdc++ glib zlib zstd brotli krb5 dbus libx11 libxcb libglvnd libglvnd-devel fontconfig freetype libxkbcommon wayland libdrm mesa"
+filename="qt6-base-6.12.1-2-x86_64.spk"
+sha256="e3bbcd09c0b7618684b22d68b4dbb3201bb5dfaed33a3aae659eac5ca9c77dcc"
+url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.20.2/qt6-base-6.12.1-2-x86_64.spk"
 
 name="qt6-declarative"
 version="6.12.1"
