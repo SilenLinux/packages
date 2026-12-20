@@ -1,5 +1,5 @@
-db1fb82d3f14456e388a3dafe2a3d6621807c7844efb43c153031bbc192898c3b9f4243849695784d3b15317073bb2f044ad7afefe159afcbd3b14922772af09
-SPK2 testing 25
+ed76de9f9533e06adb232532eafaa92c0f23af7fce77c5b96880e772792af59d7127d2cc1db8dd299dff79b97c20481b5e4ebfedc165845320448fa82e4d0103
+SPK2 testing 26
 name="7zip"
 version="26.06"
 release="1"
@@ -404,6 +404,15 @@ depends="glibc clang"
 filename="clangd-23.1.0-1-x86_64.spk"
 sha256="0678e967ed725948bd242290967e4adc77fca9392f54016c0d7de0e7221737bc"
 url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.17/clangd-23.1.0-1-x86_64.spk"
+
+name="cli11"
+version="2.4.2"
+release="1"
+arch="x86_64"
+depends=""
+filename="cli11-2.4.2-1-x86_64.spk"
+sha256="b9af1120def3c859a1c45afe8604f47827458b2b6bd25fe69f21e854a834e419"
+url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.20.3/cli11-2.4.2-1-x86_64.spk"
 
 name="cloudflared"
 version="2026.12.1"
@@ -3212,6 +3221,15 @@ depends="qt6-base qt6-declarative"
 filename="qt6-wayland-6.12.1-1-x86_64.spk"
 sha256="405f8c31aa67408ff7710eb0df105e21903c2017aa0a26b0bf58cd9c48592cb7"
 url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.20/qt6-wayland-6.12.1-1-x86_64.spk"
+
+name="quickshell"
+version="0.3.2"
+release="1"
+arch="x86_64"
+depends="glibc libgcc libstdc++ libglvnd libxkbcommon qt6-base qt6-declarative wayland libdrm"
+filename="quickshell-0.3.2-1-x86_64.spk"
+sha256="aea76db2aa226afd3cc9a90f0bd7159a6aab2e4116bd4a51945ad28c2ff5fc66"
+url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.20.3/quickshell-0.3.2-1-x86_64.spk"
 
 name="raylib"
 version="6.2"
