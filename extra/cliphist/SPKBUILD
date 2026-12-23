@@ -1,0 +1,25 @@
+name=cliphist
+version=0.7.0
+release=1
+arch=x86_64
+description="Wayland clipboard history manager"
+license="GPL-3.0-only"
+upstream_url="https://github.com/sentriz/cliphist"
+depends=()
+makedepends=()
+source=("https://github.com/sentriz/cliphist/releases/download/v0.7.0/v0.7.0-linux-amd64"
+        "https://github.com/sentriz/cliphist/archive/refs/tags/v0.7.0.tar.gz")
+sha256sums=(d21ca6846bd25f7bd2dabb157912e2e07226db76be32885bc53d7f27db98d08a
+            8d7dc7b4495e5812b5613274c250ba5d3900933d78888ce7921c01247f191cc8)
+noextract=("v0.7.0-linux-amd64")
+
+build() {
+    :
+}
+
+package() {
+    install -Dm755 "$srcdir/v0.7.0-linux-amd64" "$pkgdir/usr/bin/cliphist"
+    install -Dm644 "$srcdir/cliphist-0.7.0/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/cliphist-0.7.0/contrib/cliphist.service" \
+        "$pkgdir/usr/share/doc/$name/cliphist.service"
+}

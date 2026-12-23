@@ -1,0 +1,21 @@
+name=hypridle
+version=0.1.8
+release=1
+arch=x86_64
+description="Hyprland idle daemon"
+license="BSD-3-Clause"
+upstream_url="https://github.com/hyprwm/hypridle"
+depends=(glibc libgcc libstdc++ wayland hyprlang hyprutils sdbus-c++ systemd)
+makedepends=(gcc cmake ninja pkgconf hyprwayland-scanner wayland-protocols hyprland-protocols)
+source=("https://github.com/hyprwm/hypridle/archive/refs/tags/v0.1.8.tar.gz")
+sha256sums=(08703613cc33cc796c2179bcaa6076e8618113f67b938daaf7535f90c7d39595)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+}

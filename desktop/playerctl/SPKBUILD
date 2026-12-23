@@ -1,0 +1,22 @@
+name=playerctl
+version=2.4.1
+release=1
+arch=x86_64
+description="Media player controller for MPRIS-compatible players"
+license="LGPL-3.0-only"
+upstream_url="https://github.com/altdesktop/playerctl"
+depends=(glibc glib)
+makedepends=(gcc meson ninja pkgconf)
+source=("https://github.com/altdesktop/playerctl/archive/refs/tags/v2.4.1.tar.gz")
+sha256sums=(75957ad5071956f563542c7557af16a57e40b4a7f66bc9b6373d022ec5eef548)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dgtk-doc=false -Dintrospection=false
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+}

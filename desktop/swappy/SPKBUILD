@@ -1,0 +1,22 @@
+name=swappy
+version=1.8.0
+release=1
+arch=x86_64
+description="Wayland screenshot and annotation tool"
+license="MIT"
+upstream_url="https://github.com/jtheoof/swappy"
+depends=(glibc glib gtk3 cairo pango gdk-pixbuf)
+makedepends=(gcc meson ninja pkgconf scdoc)
+source=("https://github.com/jtheoof/swappy/archive/refs/tags/v1.8.0.tar.gz")
+sha256sums=(11f5bedde6cce4db0d27eb7107d7ce46e20d021255450eeba2c2036e10570520)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dman-pages=disabled
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+}

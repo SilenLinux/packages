@@ -1,6 +1,6 @@
 name=vim
 version=9.1.1900
-release=2
+release=3
 arch=x86_64
 description="Vi Improved terminal text editor"
 license=Vim
@@ -21,4 +21,5 @@ build() {
 package() {
     cd "$srcdir/vim-$version"
     make DESTDIR="$pkgdir" install
+    ln -sfn vim "$pkgdir/usr/bin/vi"
 }

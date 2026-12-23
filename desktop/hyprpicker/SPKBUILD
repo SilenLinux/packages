@@ -1,0 +1,21 @@
+name=hyprpicker
+version=0.4.8
+release=1
+arch=x86_64
+description="Wayland color picker for Hyprland"
+license="BSD-3-Clause"
+upstream_url="https://github.com/hyprwm/hyprpicker"
+depends=(glibc libgcc libstdc++ wayland libxkbcommon cairo pango libjpeg-turbo hyprutils)
+makedepends=(gcc cmake ninja pkgconf hyprwayland-scanner wayland-protocols)
+source=("https://github.com/hyprwm/hyprpicker/archive/refs/tags/v0.4.8.tar.gz")
+sha256sums=(b3c1714d25bed3a1d59b813a7c59156a7c55f1f1cf2bea2306ba6b01cf8d49a7)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+}
