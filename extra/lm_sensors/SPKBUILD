@@ -1,0 +1,22 @@
+name=lm_sensors
+version=3.6.0
+release=1
+arch=x86_64
+description="Hardware monitoring user-space utilities and libraries"
+license="LGPL-2.1-or-later"
+upstream_url="https://github.com/lm-sensors/lm-sensors"
+depends=(glibc)
+makedepends=(gcc make bison flex)
+source=("https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V3-6-0.tar.gz")
+sha256sums=(0591f9fa0339f0d15e75326d0365871c2d4e2ed8aa1ff759b3a55d3734b7d197)
+
+build() {
+    cd "$srcdir/lm-sensors-3-6-0"
+    make PREFIX=/usr MANDIR=/usr/share/man -j"${JOBS:-2}" all
+}
+
+package() {
+    cd "$srcdir/lm-sensors-3-6-0"
+    make PREFIX=/usr MANDIR=/usr/share/man DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

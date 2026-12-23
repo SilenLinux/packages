@@ -1,0 +1,26 @@
+name=smartmontools
+version=7.5
+release=1
+arch=x86_64
+description="Control and monitor storage systems using S.M.A.R.T."
+license="GPL-2.0-or-later"
+upstream_url="https://www.smartmontools.org/"
+depends=(glibc libgcc libstdc++ systemd)
+makedepends=(gcc make pkgconf)
+source=("https://downloads.sourceforge.net/project/smartmontools/smartmontools/7.5/smartmontools-7.5.tar.gz")
+sha256sums=(690b83ca331378da9ea0d9d61008c4b22dde391387b9bbad7f29387f2595f76e)
+
+build() {
+    cd "$builddir"
+    "$srcdir/smartmontools-$version/configure" --prefix=/usr --sbindir=/usr/bin \
+        --sysconfdir=/etc --with-systemdsystemunitdir=/usr/lib/systemd/system \
+        --with-initscriptdir=no --with-libsystemd=yes --with-libcap-ng=no \
+        --without-selinux --disable-nls
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$builddir"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/smartmontools-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}
