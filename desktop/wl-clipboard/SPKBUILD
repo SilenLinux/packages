@@ -1,0 +1,22 @@
+name=wl-clipboard
+version=2.3.0
+release=2
+arch=x86_64
+description="Wayland clipboard tools"
+license="GPL-3.0-or-later"
+upstream_url="https://github.com/bugaevc/wl-clipboard"
+depends=(glibc wayland)
+makedepends=(gcc meson ninja pkgconf wayland-protocols wayland-scanner)
+source=("https://github.com/bugaevc/wl-clipboard/archive/refs/tags/v2.3.0.tar.gz")
+sha256sums=(b4dc560973f0cd74e02f817ffa2fd44ba645a4f1ea94b7b9614dacc9f895f402)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

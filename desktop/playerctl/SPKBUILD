@@ -1,6 +1,6 @@
 name=playerctl
 version=2.4.1
-release=1
+release=2
 arch=x86_64
 description="Media player controller for MPRIS-compatible players"
 license="LGPL-3.0-only"
@@ -19,4 +19,5 @@ build() {
 
 package() {
     DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
 }

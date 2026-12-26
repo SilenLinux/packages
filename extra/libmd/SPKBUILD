@@ -1,0 +1,24 @@
+name=libmd
+version=1.1.0
+release=1
+arch=x86_64
+description="Message digest compatibility library"
+license="BSD-3-Clause AND BSD-2-Clause AND ISC AND LicenseRef-Public-Domain"
+upstream_url="https://libbsd.freedesktop.org/releases/"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://libbsd.freedesktop.org/releases/libmd-1.1.0.tar.xz")
+sha256sums=(1bd6aa42275313af3141c7cf2e5b964e8b1fd488025caf2f971f43b00776b332)
+
+build() {
+    cd "$srcdir/libmd-1.1.0"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/libmd-1.1.0"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

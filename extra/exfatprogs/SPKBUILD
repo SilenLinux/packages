@@ -1,0 +1,24 @@
+name=exfatprogs
+version=1.3.0
+release=1
+arch=x86_64
+description="exFAT filesystem utilities"
+license="GPL-2.0-or-later"
+upstream_url="https://github.com/exfatprogs/exfatprogs/releases/download/1.3.0/"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://github.com/exfatprogs/exfatprogs/releases/download/1.3.0/exfatprogs-1.3.0.tar.xz")
+sha256sums=(11135e5f5320935cc0623b0d394417e667edb827d04b953680f1bbffc575045f)
+
+build() {
+    cd "$srcdir/exfatprogs-1.3.0"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/exfatprogs-1.3.0"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

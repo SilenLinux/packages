@@ -1,0 +1,24 @@
+name=speexdsp
+version=1.2.1
+release=1
+arch=x86_64
+description="Audio resampling and echo cancellation"
+license="BSD-3-Clause"
+upstream_url="https://downloads.xiph.org/releases/speex/"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://downloads.xiph.org/releases/speex/speexdsp-1.2.1.tar.gz")
+sha256sums=(8c777343e4a6399569c72abc38a95b24db56882c83dbdb6c6424a5f4aeb54d3d)
+
+build() {
+    cd "$srcdir/speexdsp-1.2.1"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/speexdsp-1.2.1"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

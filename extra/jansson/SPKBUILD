@@ -1,0 +1,24 @@
+name=jansson
+version=2.14.1
+release=1
+arch=x86_64
+description="JSON parser and encoder"
+license="MIT"
+upstream_url="https://github.com/akheron/jansson/releases/download/v2.14.1/"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://github.com/akheron/jansson/releases/download/v2.14.1/jansson-2.14.1.tar.bz2")
+sha256sums=(6bd82d3043dadbcd58daaf903d974891128d22aab7dada5d399cb39094af49ce)
+
+build() {
+    cd "$srcdir/jansson-2.14.1"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/jansson-2.14.1"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

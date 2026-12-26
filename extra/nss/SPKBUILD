@@ -1,0 +1,39 @@
+name=nss
+version=3.135
+release=1
+arch=x86_64
+description="Network Security Services and trust module"
+license="MPL-2.0"
+upstream_url="https://firefox-source-docs.mozilla.org/security/nss/"
+depends=(glibc nspr sqlite zlib)
+makedepends=(gcc g++ make perl python zlib-devel)
+source=("https://archive.mozilla.org/pub/security/nss/releases/NSS_3_135_RTM/src/nss-3.135.tar.gz")
+sha256sums=(47d7eee0f01d71180545ab3f20b55bbfafca7420ae764b2e0ef3cf5fbf93f819)
+
+build() {
+    cd "$srcdir/nss-$version/nss"
+    make -j"${JOBS:-2}" BUILD_OPT=1 USE_64=1 NSS_DISABLE_GTESTS=1 \
+        NSPR_INCLUDE_DIR=/usr/include/nspr NSPR_LIB_DIR=/usr/lib \
+        NSS_USE_SYSTEM_SQLITE=1 USE_SYSTEM_ZLIB=1 NSS_ENABLE_WERROR=0
+}
+package() {
+    cd "$srcdir/nss-$version"
+    install -d "$pkgdir/usr/lib" "$pkgdir/usr/include/nss"
+    install -m755 dist/*.OBJ/lib/lib{freebl3,freeblpriv3,nss3,nssckbi,nssdbm3,nsssysinit,nssutil3,smime3,softokn3,ssl3}.so "$pkgdir/usr/lib/"
+    install -m644 dist/*.OBJ/lib/*.chk "$pkgdir/usr/lib/"
+    install -m644 dist/public/nss/*.h "$pkgdir/usr/include/nss/"
+    install -Dm644 nss/COPYING "$pkgdir/usr/share/licenses/nss/COPYING"
+    install -d "$pkgdir/usr/lib/pkgconfig"
+    cat > "$pkgdir/usr/lib/pkgconfig/nss.pc" <<PC
+prefix=/usr
+libdir=/usr/lib
+includedir=/usr/include/nss
+
+Name: NSS
+Description: Network Security Services
+Version: $version
+Requires: nspr
+Libs: -L/usr/lib -lnss3 -lnssutil3 -lsmime3 -lssl3
+Cflags: -I/usr/include/nss
+PC
+}

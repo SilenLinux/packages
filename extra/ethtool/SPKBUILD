@@ -1,0 +1,25 @@
+name=ethtool
+version=6.15
+release=1
+arch=x86_64
+description="Ethernet adapter diagnostics"
+license="GPL-2.0-only"
+upstream_url="https://www.kernel.org/pub/software/network/ethtool/"
+depends=(glibc libmnl)
+makedepends=(gcc make pkgconf)
+source=("https://www.kernel.org/pub/software/network/ethtool/ethtool-6.15.tar.xz")
+sha256sums=(9477c365114d910120aaec5336a1d16196c833d8486f7c6da67bedef57880ade)
+
+build() {
+    cd "$srcdir/ethtool-6.15"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/ethtool-6.15"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

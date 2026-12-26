@@ -1,0 +1,24 @@
+name=nspr
+version=4.41
+release=1
+arch=x86_64
+description="Netscape Portable Runtime"
+license="MPL-2.0"
+upstream_url="https://firefox-source-docs.mozilla.org/nspr/"
+depends=(glibc)
+makedepends=(gcc make)
+source=("https://archive.mozilla.org/pub/nspr/releases/v4.41/src/nspr-4.41.tar.gz")
+sha256sums=(c562b8ddfe93704b7dc077be013f01448fdc6c124b1821c0f10471a71cb2e9e6)
+
+build() {
+    cd "$builddir"
+    "$srcdir/nspr-$version/nspr/configure" --prefix=/usr --libdir=/usr/lib \
+        --includedir=/usr/include/nspr --enable-64bit --enable-optimize --disable-debug
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.a "$pkgdir"/usr/bin/{compile-et.pl,prerr.properties}
+    install -Dm644 "$srcdir/nspr-$version/nspr/LICENSE" "$pkgdir/usr/share/licenses/nspr/LICENSE"
+}

@@ -1,0 +1,25 @@
+name=sbc
+version=2.1
+release=1
+arch=x86_64
+description="Bluetooth subband audio codec"
+license="LGPL-2.1-or-later"
+upstream_url="https://www.kernel.org/pub/linux/bluetooth/"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://www.kernel.org/pub/linux/bluetooth/sbc-2.1.tar.xz")
+sha256sums=(426633cabd7c798236443516dfa8335b47e004b0ef37ff107e0c7ead3299fcc2)
+
+build() {
+    cd "$srcdir/sbc-2.1"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static --disable-tools --disable-tester
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/sbc-2.1"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+    install -Dm644 COPYING.LIB "$pkgdir/usr/share/licenses/$name/COPYING.LIB"
+}

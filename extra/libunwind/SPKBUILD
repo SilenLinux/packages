@@ -1,0 +1,24 @@
+name=libunwind
+version=1.8.2
+release=1
+arch=x86_64
+description="Stack unwinding library"
+license="MIT"
+upstream_url="https://github.com/libunwind/libunwind/releases/download/v1.8.2/"
+depends=(glibc libgcc zlib)
+makedepends=(gcc make pkgconf g++ zlib-devel)
+source=("https://github.com/libunwind/libunwind/releases/download/v1.8.2/libunwind-1.8.2.tar.gz")
+sha256sums=(7f262f1a1224f437ede0f96a6932b582c8f5421ff207c04e3d9504dfa04c8b82)
+
+build() {
+    cd "$srcdir/libunwind-1.8.2"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static --disable-tests --disable-minidebuginfo
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/libunwind-1.8.2"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

@@ -1,0 +1,22 @@
+name=brightnessctl
+version=0.5.1
+release=2
+arch=x86_64
+description="Read and control device brightness"
+license="MIT"
+upstream_url="https://github.com/Hummer12007/brightnessctl"
+depends=(glibc systemd)
+makedepends=(gcc make pkgconf)
+source=("https://github.com/Hummer12007/brightnessctl/archive/refs/tags/v0.5.1.tar.gz")
+sha256sums=(a68869e23f56ac4f2e28f1783002810ddbf10f95e1af9b48b2912fb169f46994)
+
+build() {
+    # logind performs the change, so the program is not setuid and ships no
+    # udev rule outside the paths SPK can own.
+    make -C "$srcdir/brightnessctl-$version" ENABLE_SYSTEMD=1 PREFIX=/usr -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$srcdir/brightnessctl-$version" ENABLE_SYSTEMD=1 PREFIX=/usr DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/$name-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

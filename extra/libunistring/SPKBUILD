@@ -1,0 +1,27 @@
+name=libunistring
+version=1.4.1
+release=1
+arch=x86_64
+description="Unicode string processing"
+license="LGPL-3.0-or-later OR GPL-2.0-or-later"
+upstream_url="https://ftp.gnu.org/gnu/libunistring/"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://ftp.gnu.org/gnu/libunistring/libunistring-1.4.1.tar.xz")
+sha256sums=(67d88430892527861903788868c77802a217b0959990f7449f2976126a307763)
+
+build() {
+    cd "$srcdir/libunistring-1.4.1"
+    sed -i "s/void \*bsearch (/void *(bsearch) (/" lib/stdlib.in.h
+    sed -i "s/wchar_t \*wmemchr (/wchar_t *(wmemchr) (/" lib/wchar.in.h
+    CFLAGS="-O2 -std=gnu17" ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/libunistring-1.4.1"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+    install -Dm644 COPYING.LIB "$pkgdir/usr/share/licenses/$name/COPYING.LIB"
+}

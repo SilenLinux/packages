@@ -1,0 +1,27 @@
+name=fuse2
+version=2.9.9
+release=1
+arch=x86_64
+description="FUSE 2 compatibility library using the FUSE 3 mount helper"
+license="LGPL-2.1-only"
+upstream_url="https://github.com/libfuse/libfuse"
+depends=(glibc fuse3)
+makedepends=(gcc make)
+source=("https://github.com/libfuse/libfuse/releases/download/fuse-2.9.9/fuse-2.9.9.tar.gz")
+sha256sums=(d0e69d5d608cc22ff4843791ad097f554dd32540ddc9bed7638cc6fea7c1b4b5)
+
+build() {
+    cd "$srcdir/fuse-$version"
+    sed -i 's/"fusermount"/"fusermount3"/' lib/mount.c
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-example --disable-util
+    make -C lib -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/fuse-$version"
+    make -C lib DESTDIR="$pkgdir" install
+    rm "$pkgdir"/usr/lib/{libfuse,libulockmgr}.la
+    make -C include DESTDIR="$pkgdir" install
+    install -Dm644 fuse.pc "$pkgdir/usr/lib/pkgconfig/fuse.pc"
+    install -Dm644 COPYING.LIB "$pkgdir/usr/share/licenses/fuse2/COPYING.LIB"
+}

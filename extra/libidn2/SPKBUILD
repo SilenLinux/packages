@@ -1,0 +1,27 @@
+name=libidn2
+version=2.3.8
+release=1
+arch=x86_64
+description="Internationalized domain names"
+license="LGPL-3.0-or-later OR GPL-2.0-or-later"
+upstream_url="https://ftp.gnu.org/gnu/libidn/"
+depends=(glibc libunistring)
+makedepends=(gcc make pkgconf)
+source=("https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz")
+sha256sums=(f557911bf6171621e1f72ff35f5b1825bb35b52ed45325dcdee931e5d3c0787a)
+
+build() {
+    cd "$srcdir/libidn2-2.3.8"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static --disable-nls
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/libidn2-2.3.8"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+    install -Dm644 COPYING.LESSERv3 "$pkgdir/usr/share/licenses/$name/COPYING.LESSERv3"
+    install -Dm644 COPYING.unicode "$pkgdir/usr/share/licenses/$name/COPYING.unicode"
+    install -Dm644 COPYINGv2 "$pkgdir/usr/share/licenses/$name/COPYINGv2"
+}

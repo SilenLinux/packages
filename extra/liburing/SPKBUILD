@@ -1,0 +1,26 @@
+name=liburing
+version=2.12
+release=1
+arch=x86_64
+description="Linux asynchronous I/O library"
+license="LGPL-2.1-or-later OR MIT"
+upstream_url="https://github.com/axboe/liburing/archive/refs/tags/"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://github.com/axboe/liburing/archive/refs/tags/liburing-2.12.tar.gz")
+sha256sums=(f1d10cb058c97c953b4c0c446b11e9177e8c8b32a5a88b309f23fdd389e26370)
+
+build() {
+    cd "$srcdir/liburing-liburing-2.12"
+    ./configure --prefix=/usr --libdir=/usr/lib
+    make -C src -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/liburing-liburing-2.12"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+    install -Dm644 COPYING.GPL "$pkgdir/usr/share/licenses/$name/COPYING.GPL"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

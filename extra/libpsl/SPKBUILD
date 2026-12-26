@@ -1,0 +1,25 @@
+name=libpsl
+version=0.21.5
+release=1
+arch=x86_64
+description="Public suffix lookup library"
+license="MIT"
+upstream_url="https://github.com/rockdaboot/libpsl/releases/download/0.21.5/"
+depends=(glibc libunistring libidn2)
+makedepends=(gcc make pkgconf python)
+source=("https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz")
+sha256sums=(1dcc9ceae8b128f3c0b3f654decd0e1e891afc6ff81098f227ef260449dae208)
+
+build() {
+    cd "$srcdir/libpsl-0.21.5"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static --enable-runtime=libidn2 --enable-builtin=libidn2
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/libpsl-0.21.5"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

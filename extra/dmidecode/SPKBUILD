@@ -1,0 +1,23 @@
+name=dmidecode
+version=3.6
+release=1
+arch=x86_64
+description="SMBIOS hardware information"
+license="GPL-2.0-or-later"
+upstream_url="https://download.savannah.gnu.org/releases/dmidecode/"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://download.savannah.gnu.org/releases/dmidecode/dmidecode-3.6.tar.xz")
+sha256sums=(e40c65f3ec3dafe31ad8349a4ef1a97122d38f65004ed66575e1a8d575dd8bae)
+
+build() {
+    cd "$srcdir/dmidecode-3.6"
+    make -j"${JOBS:-2}" prefix=/usr sbindir=/usr/bin
+}
+
+package() {
+    cd "$srcdir/dmidecode-3.6"
+    make prefix=/usr sbindir=/usr/bin DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

@@ -1,0 +1,25 @@
+name=libcap-ng
+version=0.8.5
+release=1
+arch=x86_64
+description="Linux capability library and tools"
+license="LGPL-2.1-or-later AND GPL-2.0-or-later"
+upstream_url="https://people.redhat.com/sgrubb/libcap-ng/"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://people.redhat.com/sgrubb/libcap-ng/libcap-ng-0.8.5.tar.gz")
+sha256sums=(3ba5294d1cbdfa98afaacfbc00b6af9ed2b83e8a21817185dfd844cc8c7ac6ff)
+
+build() {
+    cd "$srcdir/libcap-ng-0.8.5"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static --without-python3 --without-python
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/libcap-ng-0.8.5"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+    install -Dm644 COPYING.LIB "$pkgdir/usr/share/licenses/$name/COPYING.LIB"
+}

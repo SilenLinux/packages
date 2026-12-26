@@ -1,0 +1,24 @@
+name=automake
+version=1.18.1
+release=1
+arch=x86_64
+description="GNU Makefile generator"
+license="GPL-2.0-or-later"
+upstream_url="https://ftp.gnu.org/gnu/automake/"
+depends=(autoconf perl bash)
+makedepends=(make)
+source=("https://ftp.gnu.org/gnu/automake/automake-1.18.1.tar.xz")
+sha256sums=(168aa363278351b89af56684448f525a5bce5079d0b6842bd910fdd3f1646887)
+
+build() {
+    cd "$srcdir/automake-1.18.1"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/automake-1.18.1"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

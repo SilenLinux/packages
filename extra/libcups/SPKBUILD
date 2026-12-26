@@ -1,0 +1,26 @@
+name=libcups
+version=2.4.21
+release=1
+arch=x86_64
+description="CUPS client library with TLS support"
+license="Apache-2.0"
+upstream_url="https://openprinting.github.io/cups/"
+depends=(glibc libxcrypt openssl zlib)
+makedepends=(gcc make pkgconf openssl-devel zlib-devel)
+source=("https://github.com/OpenPrinting/cups/releases/download/v2.4.21/cups-2.4.21-source.tar.gz")
+sha256sums=(7ec48cf2a818266a31f8c38cb4c986c689f7776605de83b352a55e7281bea70f)
+
+build() {
+    cd "$srcdir/cups-$version"
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-pam \
+        --with-tls=openssl --with-dnssd=no --disable-libusb
+    make -C cups -j"${JOBS:-2}" libcups.so.2
+}
+
+package() {
+    cd "$srcdir/cups-$version"
+    make -C cups DESTDIR="$pkgdir" install-headers
+    install -Dm755 cups/libcups.so.2 "$pkgdir/usr/lib/libcups.so.2"
+    ln -sf libcups.so.2 "$pkgdir/usr/lib/libcups.so"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/libcups/LICENSE"
+}

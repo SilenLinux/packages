@@ -1,0 +1,28 @@
+name=bluez
+version=5.88
+release=1
+arch=x86_64
+description="Bluetooth daemon, command line tools and library"
+license="GPL-2.0-or-later AND LGPL-2.1-or-later"
+upstream_url="https://www.bluez.org/"
+depends=(glibc glib dbus systemd readline)
+makedepends=(gcc make pkgconf glib-devel dbus-devel readline-devel)
+source=("https://www.kernel.org/pub/linux/bluetooth/bluez-5.88.tar.xz")
+sha256sums=(6952c39eb5f8b0ee712cc50ab3bcff03be17c410dd97ca640f4849d9a1653ba3)
+
+build() {
+    cd "$srcdir/bluez-$version"
+    ./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var \
+        --libexecdir=/usr/lib --enable-library --disable-static --disable-obex \
+        --disable-cups --disable-manpages --with-udevdir=/usr/lib/udev \
+        --with-systemdsystemunitdir=/usr/lib/systemd/system \
+        --with-systemduserunitdir=/usr/lib/systemd/user
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/bluez-$version"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 -t "$pkgdir/usr/share/licenses/bluez" COPYING COPYING.LIB
+}

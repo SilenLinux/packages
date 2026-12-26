@@ -1,0 +1,24 @@
+name=libnftnl
+version=1.2.9
+release=1
+arch=x86_64
+description="Netfilter ruleset library"
+license="GPL-2.0-or-later"
+upstream_url="https://www.netfilter.org/projects/libnftnl/files/"
+depends=(glibc libmnl)
+makedepends=(gcc make pkgconf)
+source=("https://www.netfilter.org/projects/libnftnl/files/libnftnl-1.2.9.tar.xz")
+sha256sums=(e8c216255e129f26270639fee7775265665a31b11aa920253c3e5d5d62dfc4b8)
+
+build() {
+    cd "$srcdir/libnftnl-1.2.9"
+    ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    cd "$srcdir/libnftnl-1.2.9"
+    make DESTDIR="$pkgdir" install
+    rm -f "$pkgdir"/usr/lib/*.la
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

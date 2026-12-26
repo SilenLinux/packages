@@ -1,6 +1,6 @@
 name=swappy
 version=1.8.0
-release=1
+release=2
 arch=x86_64
 description="Wayland screenshot and annotation tool"
 license="MIT"
@@ -19,4 +19,5 @@ build() {
 
 package() {
     DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
 }

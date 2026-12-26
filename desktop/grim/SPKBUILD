@@ -1,0 +1,22 @@
+name=grim
+version=1.4.0
+release=2
+arch=x86_64
+description="Capture Wayland outputs"
+license="MIT"
+upstream_url="https://github.com/emersion/grim"
+depends=(glibc wayland libpng pixman)
+makedepends=(gcc meson ninja pkgconf wayland-protocols wayland-scanner)
+source=("https://github.com/emersion/grim/archive/refs/tags/v1.4.0.tar.gz")
+sha256sums=(b6786e889ed93568634189a59f6b6429c041bf74883c10e8b6e2ed6772ae7ffb)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload -Djpeg=disabled
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}
