@@ -1,0 +1,24 @@
+name=sdbus-c++
+version=2.2.1
+release=1
+arch=x86_64
+description="C++ bindings for the systemd D-Bus library"
+license="LGPL-2.1-only"
+upstream_url="https://github.com/Kistler-Group/sdbus-cpp"
+depends=(glibc libgcc libstdc++ systemd)
+makedepends=(gcc cmake ninja pkgconf)
+source=("https://codeload.github.com/Kistler-Group/sdbus-cpp/tar.gz/refs/tags/v2.2.1")
+sha256sums=(da69a0104beb6e51415a59f1571a47beb1eacc65cc6027b250eb1cf13ff4f802)
+
+build() {
+    cmake -G Ninja -S "$srcdir/sdbus-cpp-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF \
+        -DSDBUSCPP_BUILD_DOCS=OFF
+    cmake --build "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/sdbus-cpp-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

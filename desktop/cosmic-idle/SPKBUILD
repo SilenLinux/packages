@@ -1,0 +1,27 @@
+name=cosmic-idle
+version=1.12.0
+release=2
+arch=x86_64
+description="Idle detection and screen locking for COSMIC"
+license=GPL-3.0-only
+upstream_url="https://github.com/pop-os/cosmic-idle"
+
+_revision=63a1605b0d7027e88e82402623ee0373106bf806
+source=("https://codeload.github.com/pop-os/$name/tar.gz/${_revision}")
+sha256sums=(e18bbfb2fae39c2e3e7c76d64e9e9f983fdb441aaa92270d06f29d5047dc0d2c)
+depends=(glibc libgcc libxkbcommon)
+makedepends=(gcc rust)
+
+build() {
+    cd "$srcdir/$name-$_revision"
+    export CARGO_HOME="$builddir/cargo" CARGO_TARGET_DIR="$builddir/target"
+    export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_STRIP=debuginfo
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+    cargo build --frozen --release --target x86_64-unknown-linux-gnu --jobs "${JOBS:-1}"
+}
+
+package() {
+    cd "$srcdir/$name-$_revision"
+    install -Dm755 "$builddir/target/x86_64-unknown-linux-gnu/release/$name" "$pkgdir/usr/bin/$name"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

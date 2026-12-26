@@ -1,0 +1,22 @@
+name=nlohmann-json
+version=3.12.0
+release=2
+arch=x86_64
+description="JSON headers for C++"
+license="MIT"
+upstream_url="https://github.com/nlohmann/json"
+depends=()
+makedepends=(gcc cmake ninja pkgconf)
+source=("https://github.com/nlohmann/json/archive/refs/tags/v3.12.0.tar.gz")
+sha256sums=(4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187)
+
+build() {
+    cmake -G Ninja -S "$srcdir/json-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DJSON_BuildTests=OFF -DJSON_Install=ON
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/json-3.12.0/LICENSE.MIT" "$pkgdir/usr/share/licenses/$name/LICENSE.MIT"
+}

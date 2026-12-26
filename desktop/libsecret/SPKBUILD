@@ -1,0 +1,23 @@
+name=libsecret
+version=0.21.7
+release=1
+arch=x86_64
+description="Secret Service client library and command line tool"
+license="LGPL-2.1-or-later AND GPL-2.0-or-later AND Apache-2.0"
+upstream_url="https://gitlab.gnome.org/GNOME/libsecret"
+depends=(glibc glib libgcrypt)
+makedepends=(gcc meson ninja pkgconf gettext)
+source=("https://download.gnome.org/sources/libsecret/0.21/libsecret-0.21.7.tar.xz")
+sha256sums=(6b452e4750590a2b5617adc40026f28d2f4903de15f1250e1d1c40bfd68ed55e)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release --wrap-mode=nodownload -Doptimization=2 \
+        -Dvapi=false -Dintrospection=false -Dmanpage=false -Dgtk_doc=false -Dbash_completion=disabled
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

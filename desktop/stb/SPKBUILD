@@ -1,0 +1,16 @@
+name=stb
+version=0.f58f558
+release=1
+arch=x86_64
+description="Single-header C libraries for image processing"
+license="MIT OR Unlicense"
+upstream_url="https://github.com/nothings/stb"
+depends=()
+makedepends=()
+source=("https://codeload.github.com/nothings/stb/tar.gz/f58f558c120e9b32c217290b80bad1a0729fbb2c")
+sha256sums=(be1a5dad9ac38f42ef8abf00bd7db776101661b77603f832fcc0bae843d82846)
+
+package() {
+    install -Dm644 -t "$pkgdir/usr/include/stb" "$srcdir/stb-f58f558c120e9b32c217290b80bad1a0729fbb2c"/*.h
+    install -Dm644 "$srcdir/stb-f58f558c120e9b32c217290b80bad1a0729fbb2c/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

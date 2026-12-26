@@ -1,0 +1,26 @@
+name=highway
+version=1.2.0
+release=1
+arch=x86_64
+description="Portable SIMD library"
+license="Apache-2.0"
+upstream_url="https://github.com/google/highway"
+depends=(glibc libgcc libstdc++)
+makedepends=(gcc cmake ninja pkgconf)
+source=("https://codeload.github.com/google/highway/tar.gz/refs/tags/1.2.0")
+sha256sums=(7e0be78b8318e8bdbf6fa545d2ecb4c90f947df03f7aadc42c1967f019e63343)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF \
+        -DHWY_ENABLE_TESTS=OFF -DHWY_ENABLE_EXAMPLES=OFF \
+        -DHWY_ENABLE_CONTRIB=OFF
+    cmake --build "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/$name-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/$name-$version/LICENSE-BSD3" "$pkgdir/usr/share/licenses/$name/LICENSE-BSD3"
+}

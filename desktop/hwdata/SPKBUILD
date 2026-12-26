@@ -1,0 +1,24 @@
+name=hwdata
+version=0.412
+release=2
+arch=x86_64
+description="Hardware identifiers for Wayland display detection"
+license="GPL-2.0-or-later OR XFree86-1.0"
+upstream_url="https://github.com/vcrhonek/hwdata"
+depends=()
+makedepends=()
+source=("https://github.com/vcrhonek/hwdata/archive/refs/tags/v0.412.tar.gz")
+sha256sums=(f0c64cd7e31d70a5fb3a52e53ab50a61e74c0421a6381eaa45114eec3bde5fe7)
+
+build() {
+    test -s "$srcdir/$name-$version/pnp.ids"
+}
+
+package() {
+    cd "$srcdir/$name-$version"
+    install -Dm644 pnp.ids "$pkgdir/usr/share/hwdata/pnp.ids"
+    install -d "$pkgdir/usr/share/pkgconfig"
+    sed -e 's|@prefix@|/usr|g;s|@datadir@|/usr/share|g;s|@pkgdatadir@|/usr/share/hwdata|g'         -e "s/@VERSION@/$version/g;s/@NAME@/hwdata/g" hwdata.pc.in > "$pkgdir/usr/share/pkgconfig/hwdata.pc"
+    install -Dm644 "$srcdir/hwdata-0.412/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+    install -Dm644 "$srcdir/hwdata-0.412/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

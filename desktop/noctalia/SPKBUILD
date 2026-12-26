@@ -1,0 +1,28 @@
+name=noctalia
+version=5.8.0
+release=1
+arch=x86_64
+description="A sleek, customizable desktop shell crafted for Wayland."
+license="MIT"
+upstream_url="https://github.com/noctalia-dev/noctalia"
+depends=(glibc libgcc libstdc++ sdbus-c++ wayland libglvnd freetype fontconfig cairo pango harfbuzz libxkbcommon glib libsecret libsodium polkit pipewire wireplumber curl libqalculate libxml2 md4c tomlplusplus libical pam libwebp libsndfile librsvg libjxl)
+makedepends=(gcc meson ninja pkgconf wayland-protocols wayland-scanner nlohmann-json stb libglvnd-devel)
+source=("https://codeload.github.com/noctalia-dev/noctalia/tar.gz/refs/tags/v5.8.0")
+sha256sums=(94f50753f26c9ff382b09e9c9e63389a090bc547611e370e9d35a7bb5c3af0fc)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release --wrap-mode=nodownload -Doptimization=2 \
+        -Dtests=disabled -Djemalloc=disabled
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    cd "$srcdir/$name-$version"
+    local file
+    for file in third_party/{fzy,material_color_utilities}/LICENSE third_party/luau/*LICENSE.txt lib/third_party/wuffs/LICENSE-*; do
+        install -Dm644 "$file" "$pkgdir/usr/share/licenses/$name/$file"
+    done
+}

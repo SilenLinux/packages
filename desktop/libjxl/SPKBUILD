@@ -1,0 +1,32 @@
+name=libjxl
+version=0.11.1
+release=1
+arch=x86_64
+description="JPEG XL image codec"
+license="BSD-3-Clause"
+upstream_url="https://github.com/libjxl/libjxl"
+depends=(glibc libgcc libstdc++ highway brotli lcms2)
+makedepends=(gcc cmake ninja pkgconf)
+source=("https://codeload.github.com/libjxl/libjxl/tar.gz/refs/tags/v0.11.1")
+sha256sums=(1492dfef8dd6c3036446ac3b340005d92ab92f7d48ee3271b5dac1d36945d3d9)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF \
+        -DJPEGXL_ENABLE_TOOLS=OFF -DJPEGXL_ENABLE_BENCHMARK=OFF \
+        -DJPEGXL_ENABLE_EXAMPLES=OFF -DJPEGXL_ENABLE_MANPAGES=OFF \
+        -DJPEGXL_ENABLE_DOXYGEN=OFF -DJPEGXL_ENABLE_OPENEXR=OFF \
+        -DJPEGXL_ENABLE_JPEGLI=OFF -DJPEGXL_ENABLE_SKCMS=OFF \
+        -DJPEGXL_ENABLE_SJPEG=OFF -DJPEGXL_BUNDLE_LIBPNG=OFF \
+        -DJPEGXL_FORCE_SYSTEM_BROTLI=ON -DJPEGXL_FORCE_SYSTEM_HWY=ON \
+        -DJPEGXL_FORCE_SYSTEM_LCMS2=ON -DJPEGXL_ENABLE_JPEGLI_LIBJPEG=OFF \
+        -DJPEGXL_ENABLE_PLUGINS=OFF -DCMAKE_CXX_FLAGS=-DHWY_COMPILE_ONLY_STATIC
+    cmake --build "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/$name-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/$name-$version/PATENTS" "$pkgdir/usr/share/licenses/$name/PATENTS"
+}

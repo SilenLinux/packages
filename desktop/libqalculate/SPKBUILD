@@ -1,0 +1,26 @@
+name=libqalculate
+version=5.7.0
+release=1
+arch=x86_64
+description="Calculator and unit conversion library"
+license="GPL-2.0-or-later"
+upstream_url="https://github.com/Qalculate/libqalculate"
+depends=(glibc libgcc libstdc++ gmp mpfr curl libxml2)
+makedepends=(gcc make pkgconf gettext intltool)
+source=("https://github.com/Qalculate/libqalculate/releases/download/v5.7.0/libqalculate-5.7.0.tar.gz")
+sha256sums=(b0aa7e7f6b729ad88f41c3562e81bdc349e072f4df0e62ce152304d979702cfe)
+
+build() {
+    "$srcdir/$name-$version/configure" --prefix=/usr --disable-static \
+        --disable-textport --disable-unittests --without-icu --without-gnuplot-call
+    make -C libqalculate -j"${JOBS:-2}"
+}
+
+package() {
+    make -C libqalculate DESTDIR="$pkgdir" install
+    mv "$pkgdir/usr/lib/libqalculate.la" "$builddir/libqalculate.la"
+    install -Dm644 libqalculate.pc "$pkgdir/usr/lib/pkgconfig/libqalculate.pc"
+    install -Dm644 -t "$pkgdir/usr/share/qalculate" "$srcdir/$name-$version/data/"*.xml \
+        "$srcdir/$name-$version/data/rates.json"
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

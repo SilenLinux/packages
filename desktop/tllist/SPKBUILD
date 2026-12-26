@@ -1,0 +1,21 @@
+name=tllist
+version=1.1.0
+release=1
+arch=x86_64
+description="Typed linked lists for C"
+license="MIT"
+upstream_url="https://codeberg.org/dnkl/tllist"
+depends=()
+makedepends=(gcc meson ninja pkgconf)
+source=("https://codeberg.org/dnkl/tllist/archive/1.1.0.tar.gz")
+sha256sums=(0e7b7094a02550dd80b7243bcffc3671550b0f1d8ba625e4dff52517827d5d23)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+}

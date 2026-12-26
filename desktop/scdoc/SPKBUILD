@@ -1,0 +1,20 @@
+name=scdoc
+version=1.11.3
+release=2
+arch=x86_64
+description="Manual page generator"
+license="MIT"
+upstream_url="https://git.sr.ht/~sircmpwn/scdoc"
+depends=(glibc)
+makedepends=(gcc make)
+source=("https://git.sr.ht/~sircmpwn/scdoc/archive/1.11.3.tar.gz")
+sha256sums=(4c5c6136540384e5455b250f768e7ca11b03fdba1a8efc2341ee0f1111e57612)
+
+build() {
+    make -C "$srcdir/$name-$version" PREFIX=/usr LDFLAGS=
+}
+
+package() {
+    make -C "$srcdir/$name-$version" PREFIX=/usr LDFLAGS= DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/scdoc-1.11.3/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

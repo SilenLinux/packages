@@ -1,0 +1,22 @@
+name=hyprwayland-scanner
+version=0.4.6
+release=2
+arch=x86_64
+description="Wayland protocol generator"
+license="BSD-3-Clause"
+upstream_url="https://github.com/hyprwm/hyprwayland-scanner"
+depends=(glibc libgcc libstdc++ pugixml)
+makedepends=(gcc cmake ninja pkgconf)
+source=("https://github.com/hyprwm/hyprwayland-scanner/archive/refs/tags/v0.4.6.tar.gz")
+sha256sums=(05f55fd1a20d8ca81b5030980fdb7c87147749230145bdb3745af2741d617f5c)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/hyprwayland-scanner-0.4.6/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

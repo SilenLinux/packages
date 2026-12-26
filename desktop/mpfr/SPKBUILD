@@ -1,0 +1,21 @@
+name=mpfr
+version=4.2.2
+release=1
+arch=x86_64
+description="Correctly rounded multiple-precision floating-point arithmetic"
+license="LGPL-3.0-or-later"
+upstream_url="https://www.mpfr.org"
+depends=(glibc gmp)
+makedepends=(gcc make pkgconf)
+source=("https://gcc.gnu.org/pub/gcc/infrastructure/mpfr-4.2.2.tar.bz2")
+sha256sums=(9ad62c7dc910303cd384ff8f1f4767a655124980bb6d8650fe62c815a231bb7b)
+
+build() {
+    "$srcdir/$name-$version/configure" --prefix=/usr --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make DESTDIR="$pkgdir" install
+    install -Dm644 "$srcdir/$name-$version/COPYING.LESSER" "$pkgdir/usr/share/licenses/$name/COPYING.LESSER"
+}

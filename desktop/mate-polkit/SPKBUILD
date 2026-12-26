@@ -1,0 +1,23 @@
+name=mate-polkit
+version=1.28.1
+release=2
+arch=x86_64
+description="GTK authentication agent for Polkit"
+license="LGPL-2.0-or-later"
+upstream_url="https://github.com/mate-desktop/mate-polkit"
+depends=(glibc gtk3 glib polkit cairo pango gdk-pixbuf at-spi2-core harfbuzz)
+makedepends=(gcc pkgconf)
+source=("https://github.com/mate-desktop/mate-polkit/archive/refs/tags/v1.28.1.tar.gz")
+sha256sums=(b7dd0999f1570e41939997f075ddbf459650c6572dd89a63b3a1963d60427001)
+
+build() {
+    printf '#define GETTEXT_PACKAGE "mate-polkit"\n' > "$builddir/config.h"
+    gcc -O2 -DHAVE_CONFIG_H -I"$builddir" -DPOLKIT_AGENT_I_KNOW_API_IS_SUBJECT_TO_CHANGE \
+        -DMATELOCALEDIR='"/usr/share/locale"' "$srcdir/$name-$version"/src/*.c \
+        -o "$builddir/agent" $(pkg-config --cflags --libs gtk+-3.0 gio-2.0 polkit-agent-1 polkit-gobject-1)
+}
+
+package() {
+    install -Dm755 "$builddir/agent" "$pkgdir/usr/libexec/polkit-mate-authentication-agent-1"
+    install -Dm644 "$srcdir/mate-polkit-1.28.1/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

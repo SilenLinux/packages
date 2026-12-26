@@ -1,0 +1,28 @@
+name=libical
+version=3.0.20
+release=1
+arch=x86_64
+description="iCalendar data and recurrence library"
+license="LGPL-2.1-only OR MPL-2.0"
+upstream_url="https://github.com/libical/libical"
+depends=(glibc tzdata)
+makedepends=(gcc cmake ninja pkgconf perl)
+source=("https://codeload.github.com/libical/libical/tar.gz/refs/tags/v3.0.20")
+sha256sums=(e73de92f5a6ce84c1b00306446b290a2b08cdf0a80988eca0a2c9d5c3510b4c2)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF \
+        -DICAL_BUILD_DOCS=OFF -DICAL_GLIB=OFF \
+        -DWITH_CXX_BINDINGS=OFF -DSHARED_ONLY=ON \
+        -DLIBICAL_BUILD_TESTING=OFF -DCMAKE_DISABLE_FIND_PACKAGE_ICU=ON
+    cmake --build "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/$name-$version/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+    install -Dm644 "$srcdir/$name-$version/LICENSE.LGPL21.txt" "$pkgdir/usr/share/licenses/$name/LICENSE.LGPL21.txt"
+    install -Dm644 "$srcdir/$name-$version/LICENSE.MPL2.txt" "$pkgdir/usr/share/licenses/$name/LICENSE.MPL2.txt"
+}
