@@ -1,0 +1,23 @@
+name=libltdl
+version=2.5.4
+release=2
+arch=x86_64
+description="GNU portable dynamic loader"
+license="LGPL-2.1-or-later"
+upstream_url="https://www.gnu.org/software/libtool/"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://ftp.gnu.org/gnu/libtool/libtool-2.5.4.tar.xz")
+sha256sums=(f81f5860666b0bc7d84baddefa60d1cb9fa6fceb2398cc3baca6afaa60266675)
+
+build() {
+    cd "$builddir"
+    "$srcdir/libtool-$version/libltdl/configure" --prefix=/usr --libdir=/usr/lib --disable-static --enable-ltdl-install
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" install
+    find "$pkgdir/usr/lib" -name '*.la' -delete
+    install -Dm644 "$srcdir/libtool-2.5.4/libltdl/COPYING.LIB" "$pkgdir/usr/share/licenses/$name/COPYING.LIB"
+}

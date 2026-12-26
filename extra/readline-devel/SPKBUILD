@@ -1,0 +1,22 @@
+name=readline-devel
+version=8.3
+release=1
+arch=x86_64
+description="Development headers for readline"
+license="GPL-3.0-or-later"
+upstream_url="https://ftp.gnu.org/gnu/readline/"
+depends=(readline ncurses-devel)
+makedepends=(coreutils)
+source=("https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz")
+sha256sums=(fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc)
+
+build() {
+    test -f "$srcdir/readline-$version/readline.h"
+}
+
+package() {
+    cd "$srcdir/readline-$version"
+    install -Dm644 -t "$pkgdir/usr/include/readline" \
+        {chardefs,keymaps,rlstdc,tilde,rlconf,history,readline,rltypedefs}.h
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$name" COPYING
+}

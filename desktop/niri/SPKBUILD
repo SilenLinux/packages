@@ -1,0 +1,41 @@
+name=niri
+version=26.04
+release=2
+arch=x86_64
+description="Scrolling Wayland compositor"
+license="GPL-3.0-or-later"
+upstream_url="https://github.com/niri-wm/niri"
+depends=(glibc libgcc glib cairo pango pixman libinput libdrm libdisplay-info libxkbcommon libseat wayland systemd mesa libglvnd pipewire xwayland-satellite)
+makedepends=(rust cargo clang pkgconf)
+source=("https://github.com/niri-wm/niri/archive/refs/tags/v26.04.tar.gz"
+        "https://github.com/niri-wm/niri/releases/download/v26.04/niri-26.04-vendored-dependencies.tar.xz")
+sha256sums=(134c602d8e0d53413a52d6cd58f9ce7e79a07d03288ee0a51ba1abd5db1b1ad9
+            407c525cd78710e72455c48741756857ca47dc32910a42f82cd40992a34beed6)
+
+build() {
+    cd "$srcdir/$name-$version"
+    mkdir -p .cargo
+    cat > .cargo/config.toml <<'CARGO'
+[source.crates-io]
+replace-with = "vendored-sources"
+[source."git+https://github.com/Smithay/smithay.git?rev=ff5fa7df392cecfba049ffed55cdaa4e98a8e7ef"]
+git = "https://github.com/Smithay/smithay.git"
+rev = "ff5fa7df392cecfba049ffed55cdaa4e98a8e7ef"
+replace-with = "vendored-sources"
+[source.vendored-sources]
+directory = "../vendor"
+CARGO
+    cargo build --frozen --release --bin niri --target-dir "$builddir" -j "${JOBS:-2}"
+}
+
+package() {
+    install -Dm755 "$builddir/release/niri" "$pkgdir/usr/bin/niri"
+    cd "$srcdir/$name-$version/resources"
+    install -Dm755 niri-session "$pkgdir/usr/bin/niri-session"
+    install -Dm644 niri.desktop "$pkgdir/usr/share/wayland-sessions/niri.desktop"
+    install -Dm644 -t "$pkgdir/usr/lib/systemd/user" niri.service niri-shutdown.target
+    install -Dm644 "$srcdir/niri-26.04/LICENSE" "$pkgdir/usr/share/licenses/$name/niri-26.04/LICENSE"
+    cd "$srcdir"
+    find vendor -mindepth 2 -maxdepth 2 -type f -iregex 'vendor/[^/]*/\(LICENSE\|COPYING\|NOTICE\|COPYRIGHT\)\([-.].*\)?' \
+        -exec install -Dm644 '{}' "$pkgdir/usr/share/licenses/$name/{}" \;
+}

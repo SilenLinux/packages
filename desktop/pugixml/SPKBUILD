@@ -1,0 +1,22 @@
+name=pugixml
+version=1.15
+release=2
+arch=x86_64
+description="XML parser for C++"
+license="MIT"
+upstream_url="https://github.com/zeux/pugixml"
+depends=(glibc libgcc libstdc++)
+makedepends=(gcc cmake ninja pkgconf)
+source=("https://github.com/zeux/pugixml/archive/refs/tags/v1.15.tar.gz")
+sha256sums=(b39647064d9e28297a34278bfb897092bf33b7c487906ddfc094c9e8868bddcb)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=ON
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/pugixml-1.15/LICENSE.md" "$pkgdir/usr/share/licenses/$name/LICENSE.md"
+}

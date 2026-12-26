@@ -1,0 +1,23 @@
+name=dbus-devel
+version=1.16.6
+release=1
+arch=x86_64
+description="Development headers for dbus"
+license="AFL-2.1 OR GPL-2.0-or-later"
+upstream_url="https://dbus.freedesktop.org/releases/dbus/"
+depends=(dbus)
+makedepends=(coreutils)
+source=("https://dbus.freedesktop.org/releases/dbus/dbus-1.16.6.tar.xz")
+sha256sums=(b22886548ec21a2a8347b47f32f0b97ec911c4cac86c421dc1e9ac52ed4d354a)
+
+build() {
+    test -f "$srcdir/dbus-$version/dbus/dbus.h"
+}
+
+package() {
+    cd "$srcdir/dbus-$version"
+    install -Dm644 -t "$pkgdir/usr/include/dbus-1.0/dbus" dbus/dbus.h \
+        dbus/dbus-{address,bus,connection,errors,macros,memory,message,misc,pending-call}.h \
+        dbus/dbus-{protocol,server,shared,signature,syntax,threads,types}.h
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$name" COPYING LICENSES/{AFL-2.1,GPL-2.0-or-later}.txt
+}

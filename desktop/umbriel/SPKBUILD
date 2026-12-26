@@ -1,0 +1,22 @@
+name=umbriel
+version=1.1.0
+release=2
+arch=x86_64
+description="Noctalia Wayland compositor"
+license="MIT"
+upstream_url="https://github.com/noctalia-dev/umbriel"
+depends=(glibc libgcc libstdc++ wlroots wayland libinput libei libxkbcommon pixman tomlplusplus cairo pango libdrm libdisplay-info systemd libxcb xcb-util-wm libglvnd)
+makedepends=(gcc meson ninja pkgconf wayland-protocols wayland-scanner nlohmann-json)
+source=("https://github.com/noctalia-dev/umbriel/archive/refs/tags/v1.1.0.tar.gz")
+sha256sums=(b1032404060f4c0d5e783ac0bf3acde70e0f49a2f67c85c3b998cdbad230d13c)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload -Dinit=systemd -Dtests=disabled -Dlcms2=disabled
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/umbriel-1.1.0/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

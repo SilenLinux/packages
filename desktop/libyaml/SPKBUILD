@@ -1,0 +1,23 @@
+name=libyaml
+version=0.2.5
+release=2
+arch=x86_64
+description="YAML parser and emitter"
+license="MIT"
+upstream_url="https://pyyaml.org/wiki/LibYAML"
+depends=(glibc)
+makedepends=(gcc make pkgconf)
+source=("https://pyyaml.org/download/libyaml/yaml-0.2.5.tar.gz")
+sha256sums=(c642ae9b75fee120b2d96c712538bd2cf283228d2337df2cf2988e3c02678ef4)
+
+build() {
+    cd "$builddir"
+    "$srcdir/yaml-$version/configure" --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" install
+    find "$pkgdir/usr/lib" -name '*.la' -delete
+    install -Dm644 "$srcdir/yaml-0.2.5/License" "$pkgdir/usr/share/licenses/$name/License"
+}

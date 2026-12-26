@@ -1,0 +1,22 @@
+name=xdg-desktop-portal-wlr
+version=0.9.0
+release=2
+arch=x86_64
+description="Screenshot and screen sharing portals for Wayland"
+license="MIT"
+upstream_url="https://github.com/emersion/xdg-desktop-portal-wlr"
+depends=(glibc systemd wayland libdrm mesa pipewire inih grim slurp xdg-desktop-portal)
+makedepends=(gcc meson ninja pkgconf wayland-protocols wayland-scanner)
+source=("https://github.com/emersion/xdg-desktop-portal-wlr/archive/refs/tags/v0.9.0.tar.gz")
+sha256sums=(b1ffd69748e565a2628ac2a6837f9e46697d6e44a0f11d2719b46d99572f1c13)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload -Dsystemd=enabled -Dman-pages=disabled
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/xdg-desktop-portal-wlr-0.9.0/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

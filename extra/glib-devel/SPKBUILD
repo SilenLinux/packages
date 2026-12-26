@@ -1,0 +1,35 @@
+name=glib-devel
+version=2.88.4
+release=1
+arch=x86_64
+description="Development headers for glib"
+license="LGPL-2.1-or-later"
+upstream_url="https://download.gnome.org/sources/glib/2.88/"
+depends=(glib libffi-devel zlib-devel)
+makedepends=(gcc meson ninja python pkgconf)
+source=("https://download.gnome.org/sources/glib/2.88/glib-2.88.4.tar.xz")
+sha256sums=(25fd169f3b2f91fe2391ad297883ce0fcf30c69fc789ffd1c9672d1332b1c5a8)
+
+build() {
+    meson setup "$builddir/glib" "$srcdir/glib-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release --wrap-mode=nodownload -Dauto_features=disabled \
+        -Dlibmount=enabled -Dtests=false
+    PYTHONPATH=/usr/share/meson ninja -C "$builddir/glib" -j"${JOBS:-2}" glib/{gversionmacros,glib-visibility}.h \
+        gio/{gioenumtypes,gio-visibility}.h gobject/{glib-enumtypes,gobject-visibility}.h \
+        gmodule/gmodule-visibility.h girepository/gi-visibility.h
+}
+
+package() {
+    python3 - "$builddir/glib" "$pkgdir" <<'PY'
+import json, pathlib, shutil, sys
+build, dest = map(pathlib.Path, sys.argv[1:])
+files = json.loads((build / "meson-info/intro-installed.json").read_text())
+for source, target in files.items():
+    if target.startswith("/usr/include/"):
+        path = dest / target[1:]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, path)
+PY
+    test -s "$pkgdir/usr/include/glib-2.0/glib.h"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$name" "$srcdir/glib-$version/COPYING"
+}

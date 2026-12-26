@@ -1,0 +1,22 @@
+name=lcms2
+version=2.17
+release=2
+arch=x86_64
+description="Little CMS color management library"
+license="MIT"
+upstream_url="https://github.com/mm2/Little-CMS"
+depends=(glibc)
+makedepends=(gcc meson ninja pkgconf)
+source=("https://github.com/mm2/Little-CMS/archive/refs/tags/lcms2.17.tar.gz")
+sha256sums=(6e6f6411db50e85ae8ff7777f01b2da0614aac13b7b9fcbea66dc56a1bc71418)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/Little-CMS-lcms$version" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/Little-CMS-lcms2.17/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

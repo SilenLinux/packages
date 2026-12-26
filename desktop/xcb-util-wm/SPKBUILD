@@ -1,0 +1,23 @@
+name=xcb-util-wm
+version=0.4.2
+release=2
+arch=x86_64
+description="XCB ICCCM and EWMH helpers"
+license="MIT"
+upstream_url="https://xcb.freedesktop.org/"
+depends=(glibc libxcb)
+makedepends=(gcc make pkgconf)
+source=("https://www.x.org/releases/individual/lib/xcb-util-wm-0.4.2.tar.xz")
+sha256sums=(62c34e21d06264687faea7edbf63632c9f04d55e72114aa4a57bb95e4f888a0b)
+
+build() {
+    cd "$builddir"
+    "$srcdir/$name-$version/configure" --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" install
+    find "$pkgdir/usr/lib" -name '*.la' -delete
+    install -Dm644 "$srcdir/xcb-util-wm-0.4.2/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

@@ -1,0 +1,24 @@
+name=libffi-devel
+version=3.8.3
+release=2
+arch=x86_64
+description="Development headers for libffi"
+license="MIT"
+upstream_url="https://github.com/libffi/libffi/releases/download/v3.8.3/"
+depends=(libffi)
+makedepends=(gcc make)
+source=("https://github.com/libffi/libffi/releases/download/v3.8.3/libffi-3.8.3.tar.gz")
+sha256sums=(ec4eced49619165c5a18a66b00a0a501250e74eb1b0e7b6547c8beabf95a98e2)
+
+build() {
+    cd "$builddir"
+    "$srcdir/libffi-$version/configure" --prefix=/usr --libdir=/usr/lib --disable-docs
+}
+
+package() {
+    cd "$builddir"
+    install -Dm644 -t "$pkgdir/usr/include" include/ffi.h include/ffitarget.h
+    install -Dm644 -t "$pkgdir/usr/lib/pkgconfig" libffi.pc
+    ln -s libffi.so.8 "$pkgdir/usr/lib/libffi.so"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$name" "$srcdir/libffi-$version/LICENSE"
+}

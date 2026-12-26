@@ -1,0 +1,26 @@
+name=linux-firmware-bluetooth
+version=20261124
+release=1
+arch=x86_64
+description="Bluetooth firmware for Intel, Realtek and MediaTek adapters"
+license="LicenseRef-Linux-Firmware"
+upstream_url="https://gitlab.com/kernel-firmware/linux-firmware"
+depends=()
+makedepends=(bash coreutils grep sed findutils)
+source=("https://cdn.kernel.org/pub/linux/kernel/firmware/linux-firmware-$version.tar.xz")
+sha256sums=(2cabe10253005f55bf4bbc0ebb25c0964d66f7c4121ffa47853ff1e70ea1aa54)
+
+build() {
+    test -s "$srcdir/linux-firmware-$version/WHENCE"
+}
+
+package() {
+    cd "$srcdir/linux-firmware-$version"
+    local prefix fw="$pkgdir/usr/lib/firmware" licenses="$pkgdir/usr/share/licenses/$name"
+    for prefix in intel/ibt rtl_bt/ mediatek/BT; do
+        sh copy-firmware.sh -p "$prefix" "$fw"
+    done
+    test -z "$(find "$fw" -type f -empty -print -quit)"
+    install -Dm644 -t "$licenses" LICENSE WHENCE LICENSE-CRITERIA.md
+    cp -a LICENSES "$licenses/"
+}

@@ -1,0 +1,22 @@
+name=hyprcursor
+version=0.1.14
+release=2
+arch=x86_64
+description="Hyprland cursor library"
+license="BSD-3-Clause"
+upstream_url="https://github.com/hyprwm/hyprcursor"
+depends=(glibc libgcc libstdc++ hyprlang tomlplusplus cairo gdk-pixbuf glib librsvg libzip)
+makedepends=(gcc cmake ninja pkgconf)
+source=("https://github.com/hyprwm/hyprcursor/archive/refs/tags/v0.1.14.tar.gz")
+sha256sums=(f835995a1225ab169723d5e4e7510e31231dbb3048c4da6de6f6a51794e4cb38)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/hyprcursor-0.1.14/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

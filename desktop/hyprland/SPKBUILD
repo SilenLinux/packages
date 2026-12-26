@@ -1,0 +1,29 @@
+name=hyprland
+version=0.57.2
+release=2
+arch=x86_64
+description="Dynamic tiling Wayland compositor"
+license="BSD-3-Clause"
+upstream_url="https://github.com/hyprwm/Hyprland"
+depends=(glibc libgcc libstdc++ aquamarine hyprutils hyprlang hyprcursor hyprgraphics hyprwire libxkbcommon util-linux wayland cairo pango harfbuzz pixman libxcursor libdrm libinput libei mesa glib re2 muparser lcms2 libcanberra lua55 libxcb xcb-util-wm xcb-util-errors libglvnd systemd xwayland tomlplusplus readline)
+makedepends=(gcc cmake ninja pkgconf python glslang hyprwayland-scanner wayland-protocols hyprland-protocols)
+source=("https://github.com/hyprwm/Hyprland/releases/download/v0.57.2/source-v0.57.2.tar.gz"
+        "https://github.com/stephenberry/glaze/archive/refs/tags/v7.2.0.tar.gz")
+sha256sums=(34dbec0738ab88c8228caf89385662688ab1601ea58fbe5c60a6b6ab383db46d
+            17dba19ae63ae48f94994f00d49d5cb3c8f1306db1046c534c4828662490b7d4)
+
+build() {
+    cmake -G Ninja -S "$srcdir/hyprland-source" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=/usr/lib -DBUILD_TESTING=OFF -DFETCHCONTENT_SOURCE_DIR_GLAZE="$srcdir/glaze-7.2.0" -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG"
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    ln -sfn Hyprland "$pkgdir/usr/bin/hyprland"
+    install -Dm644 "$srcdir/hyprland-source/LICENSE" "$pkgdir/usr/share/licenses/$name/hyprland-source/LICENSE"
+    install -Dm644 "$srcdir/hyprland-source/subprojects/udis86/LICENSE" "$pkgdir/usr/share/licenses/$name/hyprland-source/subprojects/udis86/LICENSE"
+    install -Dm644 "$srcdir/hyprland-source/subprojects/tracy/LICENSE" "$pkgdir/usr/share/licenses/$name/hyprland-source/subprojects/tracy/LICENSE"
+    install -Dm644 "$srcdir/hyprland-source/subprojects/tracy/public/libbacktrace/LICENSE" "$pkgdir/usr/share/licenses/$name/hyprland-source/subprojects/tracy/public/libbacktrace/LICENSE"
+    install -Dm644 "$srcdir/glaze-7.2.0/LICENSE" "$pkgdir/usr/share/licenses/$name/glaze-7.2.0/LICENSE"
+}

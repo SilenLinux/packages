@@ -1,0 +1,22 @@
+name=fcft
+version=3.3.3
+release=2
+arch=x86_64
+description="Font rendering and fallback"
+license="MIT"
+upstream_url="https://codeberg.org/dnkl/fcft"
+depends=(glibc fontconfig freetype harfbuzz pixman)
+makedepends=(gcc meson ninja pkgconf tllist)
+source=("https://codeberg.org/dnkl/fcft/archive/3.3.3.tar.gz")
+sha256sums=(b0c0f4a599f43723736c8565b8b84337c4195077f07f1bb8bb3252bb13a2306a)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/fcft/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

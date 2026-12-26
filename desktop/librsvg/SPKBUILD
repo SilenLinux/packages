@@ -1,0 +1,33 @@
+name=librsvg
+version=2.54.7
+release=2
+arch=x86_64
+description="SVG rendering library"
+license="LGPL-2.1-or-later"
+upstream_url="https://gitlab.gnome.org/GNOME/librsvg"
+depends=(glibc libgcc cairo glib libxml2 gdk-pixbuf pango harfbuzz fontconfig freetype)
+makedepends=(gcc pkgconf rust cargo)
+source=("https://download.gnome.org/sources/librsvg/2.54/librsvg-2.54.7.tar.xz")
+sha256sums=(29a183cc855544d8a90de50720d5358a488c22118fffcb541aa0e790005d0966)
+
+build() {
+    cd "$srcdir/$name-$version"
+    cargo build --frozen --release --lib -j"${JOBS:-2}"
+    printf '{ global: rsvg_*; local: *; };\n' > "$builddir/exports.map"
+    gcc -shared -Wl,-soname,librsvg-2.so.2 -Wl,--version-script="$builddir/exports.map" -Wl,-z,defs \
+        -Wl,--whole-archive target/release/liblibrsvg.a -Wl,--no-whole-archive \
+        $(pkg-config --libs pangocairo pangoft2 cairo-gobject gio-2.0 gdk-pixbuf-2.0 libxml-2.0) \
+        -lm -ldl -lpthread -o "$builddir/librsvg-2.so.2"
+}
+
+package() {
+    cd "$srcdir/$name-$version"
+    install -Dm755 "$builddir/librsvg-2.so.2" "$pkgdir/usr/lib/librsvg-2.so.2"
+    ln -s librsvg-2.so.2 "$pkgdir/usr/lib/librsvg-2.so"
+    install -d "$pkgdir/usr/include/librsvg-2.0" "$pkgdir/usr/lib/pkgconfig"
+    cp -a include/librsvg "$pkgdir/usr/include/librsvg-2.0/"
+    sed -e 's|@prefix@|/usr|g;s|@exec_prefix@|/usr|g;s|@libdir@|/usr/lib|g;s|@includedir@|/usr/include|g' \
+        -e "s/@VERSION@/$version/g;s/@RSVG_API_MAJOR_VERSION@/2/g;s/@RSVG_API_VERSION@/2.0/g" \
+        librsvg.pc.in > "$pkgdir/usr/lib/pkgconfig/librsvg-2.0.pc"
+    install -Dm644 "$srcdir/librsvg-2.54.7/COPYING.LIB" "$pkgdir/usr/share/licenses/$name/COPYING.LIB"
+}

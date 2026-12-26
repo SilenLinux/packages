@@ -1,0 +1,22 @@
+name=aquamarine
+version=0.16.0
+release=2
+arch=x86_64
+description="DRM and Wayland backends for Hyprland"
+license="BSD-3-Clause"
+upstream_url="https://github.com/hyprwm/aquamarine"
+depends=(glibc libgcc libstdc++ hyprutils libglvnd mesa libdrm libdisplay-info libinput pixman libseat systemd wayland)
+makedepends=(gcc cmake ninja pkgconf hyprwayland-scanner wayland-protocols)
+source=("https://github.com/hyprwm/aquamarine/archive/refs/tags/v0.16.0.tar.gz")
+sha256sums=(42339c3096c9de6582c0d71bc86b7e63334a3faf6a2b917d385ad093caf66c3c)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/aquamarine-0.16.0/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

@@ -1,0 +1,23 @@
+name=file
+version=5.46
+release=2
+arch=x86_64
+description="File type detection and libmagic"
+license="BSD-2-Clause"
+upstream_url="https://www.darwinsys.com/file/"
+depends=(glibc xz zlib zstd)
+makedepends=(gcc make pkgconf)
+source=("https://astron.com/pub/file/file-5.46.tar.gz")
+sha256sums=(c9cc77c7c560c543135edc555af609d5619dbef011997e988ce40a3d75d86088)
+
+build() {
+    cd "$builddir"
+    "$srcdir/$name-$version/configure" --prefix=/usr --libdir=/usr/lib --disable-static --disable-libseccomp
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" install
+    find "$pkgdir/usr/lib" -name '*.la' -delete
+    install -Dm644 "$srcdir/file-5.46/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

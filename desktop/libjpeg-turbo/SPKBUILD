@@ -1,0 +1,24 @@
+name=libjpeg-turbo
+version=3.1.3
+release=2
+arch=x86_64
+description="JPEG codec"
+license="IJG AND BSD-3-Clause AND Zlib"
+upstream_url="https://github.com/libjpeg-turbo/libjpeg-turbo"
+depends=(glibc)
+makedepends=(gcc cmake ninja pkgconf)
+source=("https://github.com/libjpeg-turbo/libjpeg-turbo/archive/refs/tags/3.1.3.tar.gz")
+sha256sums=(3a13a5ba767dc8264bc40b185e41368a80d5d5f945944d1dbaa4b2fb0099f4e5)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF -DENABLE_STATIC=OFF -DWITH_TURBOJPEG=OFF -DWITH_SIMD=OFF
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/libjpeg-turbo-3.1.3/LICENSE.md" "$pkgdir/usr/share/licenses/$name/LICENSE.md"
+    install -Dm644 "$srcdir/libjpeg-turbo-3.1.3/README.ijg" "$pkgdir/usr/share/licenses/$name/README.ijg"
+    install -Dm644 "$srcdir/libjpeg-turbo-3.1.3/src/turbojpeg.h" "$pkgdir/usr/share/licenses/$name/turbojpeg.h"
+}

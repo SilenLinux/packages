@@ -1,0 +1,24 @@
+name=wlroots
+version=0.20.1
+release=4
+arch=x86_64
+description="Wayland compositor library with DRM and Xwayland support"
+license="MIT"
+upstream_url="https://gitlab.freedesktop.org/wlroots/wlroots"
+depends=(glibc wayland libdrm libdisplay-info libinput libseat libxkbcommon mesa libglvnd systemd pixman libxcb xcb-util-wm xwayland lcms2 xcb-util-errors)
+makedepends=(gcc meson ninja pkgconf wayland-protocols wayland-scanner hwdata)
+source=("https://gitlab.freedesktop.org/wlroots/wlroots/-/archive/0.20.1/wlroots-0.20.1.tar.gz")
+sha256sums=(e9e699a06492121153ce3a3448b0aa610f3285130754b85fbb58736c931fffec)
+
+build() {
+    # Cross pkg-config prepends the SDK root to Xwayland's runtime path.
+    sed -i "s|xwayland.get_variable('xwayland')|'/usr/bin/Xwayland'|" "$srcdir/$name-$version/xwayland/meson.build"
+    meson setup "$builddir/build" "$srcdir/$name-$version" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload -Dexamples=false -Dbackends=drm,libinput -Drenderers=gles2 -Dxwayland=enabled -Dcolor-management=enabled -Dxcb-errors=enabled
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+    install -Dm644 "$srcdir/wlroots-0.20.1/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

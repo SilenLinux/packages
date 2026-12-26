@@ -1,0 +1,23 @@
+name=opencl-icd-loader
+version=2026.12.21
+release=1
+arch=x86_64
+description="Khronos OpenCL vendor dispatch loader"
+license="Apache-2.0"
+upstream_url="https://github.com/KhronosGroup/OpenCL-ICD-Loader"
+depends=(glibc opencl-headers)
+makedepends=(cmake ninja gcc g++)
+source=("https://github.com/KhronosGroup/OpenCL-ICD-Loader/archive/refs/tags/v2026.12.21.tar.gz")
+sha256sums=(0fa722b38637df38b38bb7298bdc3b23c24c78adcf7d0db2112f77d1675c84c1)
+
+build() {
+    cd "$srcdir/OpenCL-ICD-Loader-2026.12.21"
+    cmake -G Ninja -S . -B "$builddir" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF
+    cmake --build "$builddir" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir"
+    install -Dm644 "$srcdir/OpenCL-ICD-Loader-2026.12.21/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

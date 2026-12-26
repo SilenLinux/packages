@@ -1,0 +1,27 @@
+name=pipewire-bluez
+version=1.6.12
+release=1
+arch=x86_64
+description="Bluetooth audio plugins for PipeWire"
+license="MIT AND LGPL-2.1-or-later"
+upstream_url="https://pipewire.org/"
+depends=(glibc pipewire bluez dbus glib sbc)
+makedepends=(gcc meson ninja pkgconf python glib-devel dbus-devel libffi-devel)
+source=("https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/${version}/pipewire-${version}.tar.bz2")
+sha256sums=(21f8e48f8cd0eaf9ade514c5088c267317d2e99c947277841a8480e721147e23)
+
+build() {
+    meson setup "$builddir/pw" "$srcdir/pipewire-$version" \
+        --prefix=/usr --sysconfdir=/etc --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dsession-managers=/usr/bin/wireplumber -Dauto_features=disabled -Ddbus=enabled -Dbluez5=enabled \
+        -Dbluez5-backend-hsp-native=enabled -Dbluez5-backend-hfp-native=enabled
+    ninja -C "$builddir/pw" -j"${JOBS:-2}" spa/plugins/bluez5/libspa-bluez5.so \
+        spa/plugins/bluez5/libspa-codec-bluez5-{sbc,faststream,hfp-cvsd,hfp-msbc}.so
+}
+
+package() {
+    cd "$srcdir/pipewire-$version"
+    install -Dm755 -t "$pkgdir/usr/lib/spa-0.2/bluez5" "$builddir"/pw/spa/plugins/bluez5/*.so
+    install -Dm644 -t "$pkgdir/usr/share/spa-0.2/bluez5" spa/plugins/bluez5/bluez-hardware.conf
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$name" LICENSE COPYING
+}

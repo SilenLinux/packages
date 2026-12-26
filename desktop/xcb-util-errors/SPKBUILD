@@ -1,0 +1,29 @@
+name=xcb-util-errors
+version=1.0.1
+release=2
+arch=x86_64
+description="XCB error diagnostics"
+license="MIT"
+upstream_url="https://xcb.freedesktop.org/"
+depends=(glibc libxcb)
+makedepends=(gcc make pkgconf python)
+source=("https://www.x.org/releases/individual/lib/xcb-util-errors-1.0.1.tar.xz"
+        "https://www.x.org/releases/individual/proto/xcb-proto-1.17.0.tar.xz")
+sha256sums=(5628c87b984259ad927bacd8a42958319c36bdf4b065887803c9d820fb80f357
+            2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c)
+
+build() {
+    cd "$srcdir/xcb-proto-1.17.0"
+    ./configure --prefix="$builddir/xcb-proto"
+    make install
+    export PKG_CONFIG_PATH="$builddir/xcb-proto/share/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    cd "$builddir"
+    "$srcdir/$name-$version/configure" --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" install
+    find "$pkgdir/usr/lib" -name '*.la' -delete
+    install -Dm644 "$srcdir/xcb-util-errors-1.0.1/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

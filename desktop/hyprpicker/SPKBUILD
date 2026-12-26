@@ -1,6 +1,6 @@
 name=hyprpicker
 version=0.4.8
-release=1
+release=2
 arch=x86_64
 description="Wayland color picker for Hyprland"
 license="BSD-3-Clause"
@@ -18,4 +18,5 @@ build() {
 
 package() {
     DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/hyprpicker-0.4.8/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
 }

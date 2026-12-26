@@ -1,0 +1,21 @@
+name=fuzzel
+version=1.15.1
+release=1
+arch=x86_64
+description="Wayland application launcher"
+license="MIT"
+upstream_url="https://codeberg.org/dnkl/fuzzel"
+depends=(glibc cairo fcft fontconfig pixman libpng wayland libxkbcommon)
+makedepends=(gcc meson ninja pkgconf wayland-protocols wayland-scanner tllist scdoc)
+source=("https://codeberg.org/dnkl/fuzzel/archive/1.15.1.tar.gz")
+sha256sums=(c3ac956fc8dc1056d3db3a670efa2bbd9cb6be229f43fa3ca64d52f7445072af)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload -Dsvg-backend=none
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+}

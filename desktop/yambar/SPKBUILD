@@ -1,0 +1,21 @@
+name=yambar
+version=1.11.0
+release=1
+arch=x86_64
+description="Wayland status bar"
+license="MIT"
+upstream_url="https://codeberg.org/dnkl/yambar"
+depends=(glibc wayland pixman libyaml fcft systemd)
+makedepends=(gcc meson ninja pkgconf wayland-protocols wayland-scanner tllist scdoc)
+source=("https://codeberg.org/dnkl/yambar/archive/1.11.0.tar.gz")
+sha256sums=(18f8fb41976206854282e1e60f8950c51f1c73629ddb5c39baa85eaa7c183e82)
+
+build() {
+    meson setup "$builddir/build" "$srcdir/$name" --prefix=/usr --libdir=lib \
+        --buildtype=release -Doptimization=2 --wrap-mode=nodownload -Dbackend-x11=disabled -Dplugin-pipewire=disabled -Dplugin-pulse=disabled -Dplugin-alsa=disabled -Dplugin-network=disabled -Dwerror=false
+    meson compile -C "$builddir/build" -j "${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/build" --no-rebuild
+}

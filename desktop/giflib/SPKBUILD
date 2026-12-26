@@ -1,0 +1,24 @@
+name=giflib
+version=5.2.2
+release=2
+arch=x86_64
+description="GIF image codec"
+license="MIT"
+upstream_url="https://giflib.sourceforge.net/"
+depends=(glibc)
+makedepends=(gcc make)
+source=("https://downloads.sourceforge.net/giflib/giflib-5.2.2.tar.gz")
+sha256sums=(be7ffbd057cadebe2aa144542fd90c6838c6a083b5e8a9048b8ee3b66b29d5fb)
+
+build() {
+    make -C "$srcdir/$name-$version" libgif.so
+}
+
+package() {
+    cd "$srcdir/$name-$version"
+    install -Dm755 libgif.so "$pkgdir/usr/lib/libgif.so.7.2.0"
+    ln -s libgif.so.7.2.0 "$pkgdir/usr/lib/libgif.so.7"
+    ln -s libgif.so.7 "$pkgdir/usr/lib/libgif.so"
+    install -Dm644 gif_lib.h "$pkgdir/usr/include/gif_lib.h"
+    install -Dm644 "$srcdir/giflib-5.2.2/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

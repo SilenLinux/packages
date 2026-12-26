@@ -1,0 +1,23 @@
+name=xcb-util-image
+version=0.4.1
+release=2
+arch=x86_64
+description="XCB image helpers"
+license="MIT"
+upstream_url="https://xcb.freedesktop.org/"
+depends=(glibc libxcb xcb-util)
+makedepends=(gcc make pkgconf)
+source=("https://www.x.org/releases/individual/lib/xcb-util-image-0.4.1.tar.xz")
+sha256sums=(ccad8ee5dadb1271fd4727ad14d9bd77a64e505608766c4e98267d9aede40d3d)
+
+build() {
+    cd "$builddir"
+    "$srcdir/$name-$version/configure" --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" install
+    find "$pkgdir/usr/lib" -name '*.la' -delete
+    install -Dm644 "$srcdir/xcb-util-image-0.4.1/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

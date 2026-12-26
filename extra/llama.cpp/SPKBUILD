@@ -1,0 +1,33 @@
+name=llama.cpp
+version=1.2.0
+release=1
+arch=x86_64
+description="CPU inference command line tools and local HTTP server"
+license="MIT AND LicenseRef-llama.cpp-vendor"
+upstream_url="https://github.com/ggml-org/llama.cpp"
+depends=(glibc libgcc libstdc++ openssl ca-certificates)
+makedepends=(cmake ninja gcc g++ openssl-devel)
+source=("https://github.com/ggml-org/llama.cpp/archive/refs/tags/v1.2.0.tar.gz")
+sha256sums=(37b7738ab4410424bc0534720c39b9cfd0157f2ee99f971b2428f512c386f895)
+
+build() {
+    cmake -G Ninja -S "$srcdir/llama.cpp-$version" -B "$builddir" \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+        -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF \
+        -DGGML_SSE42=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_BMI2=OFF \
+        -DGGML_FMA=OFF -DGGML_F16C=OFF -DGGML_VULKAN=OFF \
+        -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_APP=OFF \
+        -DLLAMA_BUILD_IS_DEV=OFF -DLLAMA_OPENSSL=ON -DLLAMA_USE_PREBUILT_UI=OFF \
+        -DLLAMA_BUILD_UI=OFF -DLLAMA_BUILD_SERVER=ON -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+    cmake --build "$builddir" -j"${JOBS:-2}" --target llama-cli llama-completion llama-server
+}
+
+package() {
+    install -Dm755 -t "$pkgdir/usr/bin" "$builddir"/bin/{llama-cli,llama-completion,llama-server}
+    cd "$srcdir/llama.cpp-$version"
+    install -Dm644 -t "$pkgdir/usr/share/licenses/$name" LICENSE licenses/LICENSE-*
+    local file
+    for file in vendor/{cpp-httplib,wuffs,hash/*}/LICENSE*; do
+        install -Dm644 "$file" "$pkgdir/usr/share/licenses/$name/$file"
+    done
+}

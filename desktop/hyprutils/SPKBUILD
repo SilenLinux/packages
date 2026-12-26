@@ -1,0 +1,22 @@
+name=hyprutils
+version=0.14.5
+release=2
+arch=x86_64
+description="Hyprland utilities"
+license="BSD-3-Clause"
+upstream_url="https://github.com/hyprwm/hyprutils"
+depends=(glibc libgcc libstdc++ pixman)
+makedepends=(gcc cmake ninja pkgconf)
+source=("https://github.com/hyprwm/hyprutils/archive/refs/tags/v0.14.5.tar.gz")
+sha256sums=(99003c2402a7be3a1bc0895e2b19cd9d177a5d995e42f649343245a4c49373cb)
+
+build() {
+    cmake -G Ninja -S "$srcdir/$name-$version" -B "$builddir/build" -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_TESTING=OFF
+    cmake --build "$builddir/build" -j"${JOBS:-2}"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$builddir/build"
+    install -Dm644 "$srcdir/hyprutils-0.14.5/LICENSE" "$pkgdir/usr/share/licenses/$name/LICENSE"
+}

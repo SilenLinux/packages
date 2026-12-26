@@ -1,0 +1,23 @@
+name=xcb-util-cursor
+version=0.1.6
+release=2
+arch=x86_64
+description="XCB cursor helpers"
+license="MIT"
+upstream_url="https://xcb.freedesktop.org/"
+depends=(glibc libxcb xcb-util-image xcb-util-renderutil)
+makedepends=(gcc make pkgconf)
+source=("https://www.x.org/releases/individual/lib/xcb-util-cursor-0.1.6.tar.xz")
+sha256sums=(fdeb8bd127873519be5cc70dcd0d3b5d33b667877200f9925a59fdcad8f7a933)
+
+build() {
+    cd "$builddir"
+    "$srcdir/$name-$version/configure" --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-2}"
+}
+
+package() {
+    make -C "$builddir" DESTDIR="$pkgdir" install
+    find "$pkgdir/usr/lib" -name '*.la' -delete
+    install -Dm644 "$srcdir/xcb-util-cursor-0.1.6/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}
