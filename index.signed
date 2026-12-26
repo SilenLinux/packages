@@ -1,5 +1,5 @@
-cbf96ab80ba2266bc3c5decc37fc9edb4f3b2b2aa1c5758a8f1499bfd03e2917bc9042ba3cfbbda2a595e0a28b9819a4eb4885cb0b38b603cd609f8f3b4ddb00
-SPK2 testing 27
+73385f00ae21939a470c5d984e076f1d0e3e829f16bf5e648d61a30d7c92e3ebf0f504b197515264121f294c976048d27a490123d42ea8e58225417abdb2340a
+SPK2 testing 28
 name="7zip"
 version="26.06"
 release="1"
@@ -2684,12 +2684,12 @@ url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.1
 
 name="lm_sensors"
 version="3.6.0"
-release="1"
+release="2"
 arch="x86_64"
-depends="glibc"
-filename="lm_sensors-3.6.0-1-x86_64.spk"
-sha256="ce9daea4e71d27fe1fac3a444b789cb9c541be25e0426fc8d8b8b4d41869d5ee"
-url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.26/lm_sensors-3.6.0-1-x86_64.spk"
+depends="glibc bash perl coreutils grep sed gawk"
+filename="lm_sensors-3.6.0-2-x86_64.spk"
+sha256="fb8c5a05cfd289dfbb43f6591efc7ae8d2b27c0df19eb84216945fd00d25e588"
+url="https://github.com/SilenLinux/packages/releases/download/packages-2026.12.26.1/lm_sensors-3.6.0-2-x86_64.spk"
 
 name="lnav"
 version="0.14.1"
